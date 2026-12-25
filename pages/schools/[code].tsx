@@ -52,7 +52,7 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
 
   return (
     <>
-      <div style={{ marginBottom: 14 }}>
+      <div style={{ marginBottom: 12, marginLeft: -10 }}>
         <Link href="/" className={buttonClassName({ variant: "ghost", size: "sm" })} prefetch>
           <ArrowLeft size={14} strokeWidth={1.8} aria-hidden="true" />
           一覧に戻る

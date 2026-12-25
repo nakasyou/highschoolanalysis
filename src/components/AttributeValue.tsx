@@ -4,9 +4,14 @@ import type { StructuredAttributeItem } from "../server/schools";
 export interface AttributeValueProps {
   attribute?: StructuredAttributeItem;
   showSummary?: boolean;
+  showGenderNote?: boolean;
 }
 
-export function AttributeValue({ attribute, showSummary = false }: AttributeValueProps) {
+export function AttributeValue({
+  attribute,
+  showSummary = false,
+  showGenderNote = showSummary,
+}: AttributeValueProps) {
   if (!attribute) {
     return (
       <span className="attr-chip" data-tone="neutral">
@@ -17,15 +22,20 @@ export function AttributeValue({ attribute, showSummary = false }: AttributeValu
   }
 
   const meta = getNormalizedValueMeta(attribute.normalizedValue);
-  const showGenderNote = attribute.genderScope === "asymmetric";
+  const renderGenderNote =
+    showGenderNote &&
+    attribute.genderScope === "asymmetric" &&
+    !attribute.displayValue.includes("男女");
 
   return (
     <div>
-      <span className="attr-chip" data-tone={meta.tone}>
-        <span className="attr-dot" aria-hidden="true" />
-        {attribute.displayValue}
-      </span>
-      {showGenderNote && <span className="gender-note">男女差あり</span>}
+      <div className="attr-value-row">
+        <span className="attr-chip" data-tone={meta.tone}>
+          <span className="attr-dot" aria-hidden="true" />
+          {attribute.displayValue}
+        </span>
+        {renderGenderNote && <span className="gender-note">男女差あり</span>}
+      </div>
       {showSummary && attribute.detailSummary && (
         <span className="attr-summary">{attribute.detailSummary}</span>
       )}

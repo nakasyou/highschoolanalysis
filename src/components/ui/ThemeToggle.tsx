@@ -1,43 +1,9 @@
 import { Moon, Sun } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { setDocumentTheme, useTheme } from "../../lib/theme";
 import { Button } from "./Button";
 
-type Theme = "light" | "dark";
-
-const listeners = new Set<() => void>();
-
-function subscribe(callback: () => void) {
-  listeners.add(callback);
-  return () => {
-    listeners.delete(callback);
-  };
-}
-
-function getSnapshot(): Theme {
-  if (typeof document === "undefined") {
-    return "light";
-  }
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-}
-
-function getServerSnapshot(): Theme {
-  return "light";
-}
-
-function setDocumentTheme(next: Theme) {
-  document.documentElement.dataset.theme = next;
-  try {
-    localStorage.setItem("hsa-theme", next);
-  } catch {
-    // ignore storage errors
-  }
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const theme = useTheme();
 
   function toggle() {
     setDocumentTheme(theme === "dark" ? "light" : "dark");

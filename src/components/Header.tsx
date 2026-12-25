@@ -1,12 +1,15 @@
-import { Link } from "@void/react";
+import { Link, useNavigation } from "@void/react";
 import { Columns3, List, Upload } from "lucide-react";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
 export function Header() {
+  const nav = useNavigation();
+
   return (
     <header className="site-header">
+      <div className="nav-progress" data-loading={nav.state !== "idle"} aria-hidden="true" />
       <div className="site-header-inner">
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <div className="header-left">
           <Link href="/" className="brand-lockup" prefetch>
             <svg
               width="20"
@@ -31,16 +34,16 @@ export function Header() {
 
           <nav className="site-nav" aria-label="メインナビゲーション">
             <Link href="/" className="nav-link" prefetch>
-              <List size={15} strokeWidth={1.8} aria-hidden="true" />
+              <List size={15} strokeWidth={1.8} className="nav-link-icon" aria-hidden="true" />
               一覧
             </Link>
             <Link href="/compare" className="nav-link" prefetch>
-              <Columns3 size={15} strokeWidth={1.8} aria-hidden="true" />
+              <Columns3 size={15} strokeWidth={1.8} className="nav-link-icon" aria-hidden="true" />
               比較
             </Link>
             <Link href="/submit" className="nav-link" prefetch>
-              <Upload size={15} strokeWidth={1.8} aria-hidden="true" />
-              資料を投稿
+              <Upload size={15} strokeWidth={1.8} className="nav-link-icon" aria-hidden="true" />
+              投稿
             </Link>
           </nav>
         </div>

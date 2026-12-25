@@ -484,7 +484,7 @@ const SAMPLE_SCHOOLS: ReadonlyArray<SeedSchoolSpec> = [
       },
       outerwear: {
         normalizedValue: "restricted",
-        displayValue: "要許可・男女差あり",
+        displayValue: "要許可",
         detailSummary:
           "コート黒/紺・事前許可制・校内不可。ひざかけ原則禁止。指定カーディガンは女子のみ",
         genderScope: "asymmetric",

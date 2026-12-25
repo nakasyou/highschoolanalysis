@@ -3,7 +3,7 @@ import { Columns3, ExternalLink, RotateCcw, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { routeUrl } from "void/routes";
 import { AttributeValue } from "../src/components/AttributeValue";
-import { Button, buttonClassName } from "../src/components/ui/Button";
+import { Button } from "../src/components/ui/Button";
 import { Checkbox } from "../src/components/ui/Checkbox";
 import { Select } from "../src/components/ui/Select";
 import { getNormalizedValueMeta } from "../src/lib/attributes";
@@ -123,19 +123,10 @@ export default function HomePage({ schools, attributes, prefectures, initialFilt
         <div>
           <h1 className="page-title">高校の校則一覧</h1>
           <p className="page-meta">
-            {filteredSchools.length}校を表示
-            {selectedCodes.length > 0 ? ` · ${selectedCodes.length}校を比較選択中` : ""}
+            {filteredSchools.length}校
+            {selectedCodes.length > 0 ? ` · ${selectedCodes.length}校を選択中` : ""}
           </p>
         </div>
-        <Link
-          href="/compare"
-          data={selectedCodes.length > 0 ? { codes: selectedCodes.join(",") } : undefined}
-          className={buttonClassName({ variant: "outline" })}
-          prefetch
-        >
-          <Columns3 size={15} strokeWidth={1.8} aria-hidden="true" />
-          比較画面を開く
-        </Link>
       </div>
 
       <div className="toolbar" role="search" aria-label="学校検索・絞り込み">
@@ -234,8 +225,7 @@ export default function HomePage({ schools, attributes, prefectures, initialFilt
                       </Link>
                       <div className="school-cell-sub">
                         {school.prefectureName}
-                        {school.municipality ? ` ${school.municipality}` : ""} ·{" "}
-                        <span className="code-mono">{school.schoolCode}</span>
+                        {school.municipality ? ` ${school.municipality}` : ""}
                       </div>
                     </td>
                     {SUMMARY_COLUMNS.map((col) => (
