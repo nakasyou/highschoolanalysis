@@ -1,22 +1,20 @@
 import { isMetaBoilerplateLine } from "./chunker";
+import { verifyRoundTrip } from "./lrml-codec";
+import { LRML_PROFILE_ID } from "./lrml-types";
 import type {
   InputSchoolRecord,
+  LrmlCompactRule,
+  LrmlSchoolDocument,
+  LrmlSchoolStats,
   QuoteMatchKind,
-  RawRuleAtom,
-  SchoolExtractionStats,
-  VerifiedRuleAtom,
-} from "./types";
+  RuleQuoteAudit,
+} from "./lrml-types";
 
 interface NormalizedIndex {
   normalized: string;
-  /** normalized[i] が元の文字列の何文字目か */
   origOffsets: Array<number>;
 }
 
-/**
- * 空白・改行・タブを除去した正規化文字列と、元インデックス対応表を作る。
- * 表のタブ区切りや改行位置のわずかな揺れを許容した検証 (normalized match) に使う。
- */
 function buildNormalizedIndex(text: string): NormalizedIndex {
   const chars: Array<string> = [];
   const origOffsets: Array<number> = [];
@@ -125,8 +123,6 @@ export function verifyQuoteAgainstText(
     return { match: "unmatched", start: -1, end: -1 };
   }
 
-  // 1. 完全一致候補をすべて探し、担当チャンク付近かつ未カバーの出現箇所を優先選択する
-  //    (男子制服表・女子制服表で同一テキスト行が複数回現れるケースを正しく別スパンに対応付ける)
   const exactHits = findAllOccurrences(fullText, trimmed);
   if (exactHits.length > 0) {
     const nearBound = Math.max(0, preferStart - 50);
@@ -147,7 +143,6 @@ export function verifyQuoteAgainstText(
     }
   }
 
-  // 2. 空白・改行・タブ差異のみを許容した正規化一致
   const normQuote = stripWhitespace(trimmed);
   if (normQuote.length >= 4) {
     const normHits = findAllOccurrences(normIndex.normalized, normQuote);
@@ -180,12 +175,30 @@ export function verifyQuoteAgainstText(
   return { match: "unmatched", start: -1, end: -1 };
 }
 
-export function verifyAndMeasureSchool(
+export interface ChunkRuleEntry {
+  rule: LrmlCompactRule;
+  chunkIndex: number;
+  chunkStart: number;
+}
+
+/**
+ * チャンク群から抽出されたルールを学校単位の LrmlSchoolDocument に統合し、
+ * (1) チャンク内 ov 参照を保ったままグローバル ID 採番
+ * (2) 逐語引用の機械検証＆文字/行カバレッジ計測
+ * (3) LegalRuleML XML との決定的 1:1 往復変換検証
+ * を一括実行する。
+ */
+export function verifyAndBuildSchoolLrml(
   school: InputSchoolRecord,
-  rawItems: Array<{ atom: RawRuleAtom; chunkIndex: number; chunkStart: number }>,
+  rawEntries: Array<ChunkRuleEntry>,
   durationMs: number,
   chunkCount: number,
-): { items: Array<VerifiedRuleAtom>; stats: SchoolExtractionStats } {
+): {
+  doc: LrmlSchoolDocument;
+  xml: string;
+  quoteAudit: Array<RuleQuoteAudit>;
+  stats: LrmlSchoolStats;
+} {
   const fullText = school.text;
   const normIndex = buildNormalizedIndex(fullText);
 
@@ -193,21 +206,49 @@ export function verifyAndMeasureSchool(
     (school.sections ?? []).map((s) => s.heading?.trim()).filter((h): h is string => Boolean(h)),
   );
 
-  // 重複除去しつつ各 atom の quote を検証
+  // 1. 重複除去しつつチャンクローカルID -> 文書内一意ID (r1, r2, ...) を採番
   const seen = new Set<string>();
-  const verifiedItems: Array<VerifiedRuleAtom> = [];
-  const coveredIntervals: Array<[number, number]> = [];
+  const kept: Array<{
+    globalId: string;
+    chunkKey: string;
+    entry: ChunkRuleEntry;
+  }> = [];
+  const chunkLocalToGlobal = new Map<string, string>();
 
-  for (const { atom, chunkIndex, chunkStart } of rawItems) {
-    const quote = typeof atom.quote === "string" ? atom.quote.trim() : "";
-    const dedupeKey = `${stripWhitespace(quote)}|${atom.target_gender}|${atom.section_heading ?? ""}|${atom.topic}|${atom.summary}`;
+  for (const entry of rawEntries) {
+    const { rule, chunkIndex } = entry;
+    const q = rule.q.trim();
+    const dedupeKey = `${stripWhitespace(q)}|${rule.b ?? "all"}|${rule.sec ?? ""}|${rule.top}|${rule.act}`;
     if (seen.has(dedupeKey)) {
       continue;
     }
     seen.add(dedupeKey);
 
+    const globalId = `r${kept.length + 1}`;
+    const chunkKey = `${chunkIndex}:${rule.id}`;
+    chunkLocalToGlobal.set(chunkKey, globalId);
+    kept.push({ globalId, chunkKey, entry });
+  }
+
+  // 2. ov 参照をチャンクローカルID -> グローバルIDへ解決しつつ逐語引用を検証
+  const rules: Array<LrmlCompactRule> = [];
+  const quoteAudit: Array<RuleQuoteAudit> = [];
+  const coveredIntervals: Array<[number, number]> = [];
+
+  for (const { globalId, entry } of kept) {
+    const { rule, chunkIndex, chunkStart } = entry;
+    const remappedOv = rule.ov
+      ?.map((localRef) => chunkLocalToGlobal.get(`${chunkIndex}:${localRef}`))
+      .filter((id): id is string => Boolean(id) && id !== globalId);
+
+    const resolvedRule: LrmlCompactRule = {
+      ...rule,
+      id: globalId,
+      ...(remappedOv && remappedOv.length > 0 ? { ov: remappedOv } : { ov: undefined }),
+    };
+
     const verification = verifyQuoteAgainstText(
-      quote,
+      resolvedRule.q,
       fullText,
       normIndex,
       chunkStart,
@@ -217,28 +258,32 @@ export function verifyAndMeasureSchool(
       coveredIntervals.push([verification.start, verification.end]);
     }
 
-    verifiedItems.push({
-      ...atom,
-      quote,
-      conditions: Array.isArray(atom.conditions) ? atom.conditions.filter(Boolean) : [],
-      exceptions: Array.isArray(atom.exceptions) ? atom.exceptions.filter(Boolean) : [],
-      numeric_criteria: Array.isArray(atom.numeric_criteria) ? atom.numeric_criteria : [],
-      vagueness_markers: Array.isArray(atom.vagueness_markers)
-        ? atom.vagueness_markers.filter(Boolean)
-        : [],
-      rights_signals: Array.isArray(atom.rights_signals) ? atom.rights_signals.filter(Boolean) : [],
+    rules.push(resolvedRule);
+    quoteAudit.push({
+      id: globalId,
       chunkIndex,
-      quoteVerification: verification,
+      match: verification.match,
+      start: verification.start,
+      end: verification.end,
     });
   }
 
-  const merged = mergeIntervals(coveredIntervals);
+  // 3. LegalRuleML 1:1 往復変換の機械検証
+  const rawDoc: LrmlSchoolDocument = {
+    p: LRML_PROFILE_ID,
+    sc: school.code,
+    sn: school.schoolName,
+    pr: school.prefecture,
+    src: school.url,
+    r: rules,
+  };
+  const rt = verifyRoundTrip(rawDoc);
 
-  // 原文全体（非空白文字）のカバレッジ
+  // 4. カバレッジ計測
+  const merged = mergeIntervals(coveredIntervals);
   const rawCharTotal = countNonWsInRange(fullText, 0, fullText.length);
   const rawCharCovered = countNonWsOverlap(fullText, merged, 0, fullText.length);
 
-  // 実質的な校則行（導入注記・目次・単独見出しを除いた行）のカバレッジ
   const lines = fullText.split("\n");
   let offset = 0;
   let substantiveCharTotal = 0;
@@ -260,7 +305,6 @@ export function verifyAndMeasureSchool(
     if (isMetaBoilerplateLine(line, lines[i - 1])) {
       continue;
     }
-    // 単独の見出し行や極短の表ヘッダラベル (<= 4文字) は実質ルール行から除外
     if (headingSet.has(trimmed) || trimmed.length <= 4) {
       continue;
     }
@@ -275,7 +319,6 @@ export function verifyAndMeasureSchool(
     substantiveCharCovered += lineCoveredNonWs;
     substantiveLineTotal += 1;
 
-    // 行の 35% 以上が quote で覆われていればカバー済みと判定
     if (lineCoveredNonWs / lineNonWs >= 0.35) {
       substantiveLineCovered += 1;
     } else if (uncoveredLineSamples.length < 10) {
@@ -283,23 +326,24 @@ export function verifyAndMeasureSchool(
     }
   }
 
-  const totalItems = verifiedItems.length;
-  const exactQuoteCount = verifiedItems.filter((i) => i.quoteVerification.match === "exact").length;
-  const normalizedQuoteCount = verifiedItems.filter(
-    (i) => i.quoteVerification.match === "normalized",
-  ).length;
-  const unmatchedQuoteCount = totalItems - exactQuoteCount - normalizedQuoteCount;
+  const totalRules = rt.canonical.r.length;
+  const exactQuoteCount = quoteAudit.filter((a) => a.match === "exact").length;
+  const normalizedQuoteCount = quoteAudit.filter((a) => a.match === "normalized").length;
+  const unmatchedQuoteCount = totalRules - exactQuoteCount - normalizedQuoteCount;
+  const unrepCount = rt.canonical.r.filter((r) => Boolean(r.unrep)).length;
 
   return {
-    items: verifiedItems,
+    doc: rt.canonical,
+    xml: rt.xml,
+    quoteAudit,
     stats: {
       chunkCount,
-      totalItems,
+      totalRules,
       exactQuoteCount,
       normalizedQuoteCount,
       unmatchedQuoteCount,
-      exactQuoteRate: totalItems > 0 ? exactQuoteCount / totalItems : 0,
-      verifiedQuoteRate: totalItems > 0 ? (exactQuoteCount + normalizedQuoteCount) / totalItems : 0,
+      exactQuoteRate: totalRules > 0 ? exactQuoteCount / totalRules : 0,
+      verifiedQuoteRate: totalRules > 0 ? (exactQuoteCount + normalizedQuoteCount) / totalRules : 0,
       rawCharTotal,
       rawCharCovered,
       rawCharCoverage: rawCharTotal > 0 ? rawCharCovered / rawCharTotal : 0,
@@ -312,6 +356,11 @@ export function verifyAndMeasureSchool(
       substantiveLineCoverage:
         substantiveLineTotal > 0 ? substantiveLineCovered / substantiveLineTotal : 0,
       uncoveredLineSamples,
+      roundTripOk: rt.ok,
+      roundTripDiff: rt.diff,
+      xsdValid: null,
+      xsdError: null,
+      unrepCount,
       durationMs,
     },
   };

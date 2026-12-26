@@ -1,112 +1,50 @@
 #!/usr/bin/env node
 /**
- * OpenCode (opencode serve) + Muse Ember 並列校則抽出ランナー。
+ * OpenCode (opencode serve) + Muse Ember 並列 LegalRuleML 校則抽出ランナー。
  *
  * 使い方:
- *   node scripts/extract-rules/run.ts \
+ *   bun scripts/extract-rules/run.ts \
  *     --input data/pilot/kousoku-pilot-15.jsonl \
- *     --out data/pilot/extracted-pilot-15.jsonl \
- *     --concurrency 8 \
+ *     --out data/pilot/lrml-pilot-15.jsonl \
+ *     --xml-dir data/pilot/lrml-xml \
+ *     --concurrency 10 \
  *     --model opencode-go/muse-ember-1.1 \
  *     --variant low
  *
- * 特徴:
- * - opencode serve を自動起動（または --server で既存サーバに接続）し、
- *   /api/experimental/generate/text へ並列リクエストを実行
- * - セクション境界を保ったチャンク分割で長文校則の抜け漏れを防止
- * - 全要素の quote を原文に対して機械検証し、カバレッジを計測
- * - カバレッジ不足行に対する 1 回限りの補完パス (--no-supplement で無効化可)
+ * 機能:
+ * - LegalRuleML v1.0 1:1 対応コンパクト JSON プロファイル (lrml-sr/1.0) で並列抽出
+ * - 逐語引用 (q) の機械検証・実質カバレッジ計測・1回補完パス
+ * - JSON -> LegalRuleML XML -> JSON の決定的往復変換を全校で機械検証
+ * - 生成 XML を OASIS 公式 lrml-compact.xsd (ValidateLrml.java) で一括検証し JSONL へ記録
  * - 完了済み schoolCode をスキップする JSONL チェックポイント再開対応
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
-import { appendFile, mkdir, readFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import process from "node:process";
 import { z } from "zod";
 import { buildSchoolChunks } from "./chunker";
+import { jsonToLegalRuleML } from "./lrml-codec";
+import { LRML_PROFILE_ID } from "./lrml-types";
+import type {
+  InputSchoolRecord,
+  LrmlBearerGender,
+  LrmlCompactRule,
+  LrmlDeontic,
+  LrmlExtractionRecord,
+  LrmlStatementKind,
+  LrmlStrength,
+} from "./lrml-types";
 import { buildCoverageSupplementPrompt, buildExtractionPrompt } from "./prompt";
-import type { InputSchoolRecord, RawRuleAtom, SchoolExtractionRecord } from "./types";
-import { verifyAndMeasureSchool } from "./verify";
-
-const SCHEMA_VERSION = "0.2.0";
-
-const VALID_RULE_TYPES = new Set([
-  "prohibition",
-  "obligation",
-  "permission",
-  "conditional_permission",
-  "guideline",
-  "sanction",
-  "procedure",
-  "definition",
-]);
-
-const VALID_TARGET_GENDERS = new Set(["all", "male", "female", "gender_asymmetric"]);
-
-function normalizeRuleType(raw: unknown): string {
-  if (typeof raw !== "string") {
-    return "guideline";
-  }
-  const s = raw.trim();
-  if (VALID_RULE_TYPES.has(s)) {
-    return s;
-  }
-  if (/禁止|不可/.test(s)) {
-    return "prohibition";
-  }
-  if (/条件|許可制|届出制/.test(s)) {
-    return "conditional_permission";
-  }
-  if (/許可|自由/.test(s)) {
-    return "permission";
-  }
-  if (/義務|着用|指定|強制/.test(s)) {
-    return "obligation";
-  }
-  if (/制裁|懲戒|指導|罰|没収|取消/.test(s)) {
-    return "sanction";
-  }
-  if (/手続|届出|申請|検査/.test(s)) {
-    return "procedure";
-  }
-  if (/定義|期間|区分|方針/.test(s)) {
-    return "definition";
-  }
-  return "guideline";
-}
-
-function normalizeTargetGender(raw: unknown): string {
-  if (typeof raw !== "string") {
-    return "all";
-  }
-  const s = raw.trim();
-  if (VALID_TARGET_GENDERS.has(s)) {
-    return s;
-  }
-  if (/男/.test(s) && /女/.test(s)) {
-    return "gender_asymmetric";
-  }
-  if (/男/.test(s)) {
-    return "male";
-  }
-  if (/女/.test(s)) {
-    return "female";
-  }
-  return "all";
-}
-
-function normalizeRightsSignal(raw: string): string {
-  const s = raw.trim();
-  if (s === "gender_asymmetric") {
-    return "男女別規定";
-  }
-  return s;
-}
+import { verifyAndBuildSchoolLrml } from "./verify";
+import type { ChunkRuleEntry } from "./verify";
 
 interface CliConfig {
   input: string;
   out: string;
+  xmlDir: string;
+  xsdPath: string;
   concurrency: number;
   maxChunkChars: number;
   providerID: string;
@@ -119,13 +57,16 @@ interface CliConfig {
   supplement: boolean;
   supplementThreshold: number;
   retries: number;
+  validateXsd: boolean;
 }
 
 function parseCliArgs(argv: Array<string>): CliConfig {
   const cfg: CliConfig = {
     input: "data/pilot/kousoku-pilot-15.jsonl",
-    out: "data/pilot/extracted-pilot-15.jsonl",
-    concurrency: 8,
+    out: "data/pilot/lrml-pilot-15.jsonl",
+    xmlDir: "data/pilot/lrml-xml",
+    xsdPath: "schemas/legalruleml/compact/lrml-compact.xsd",
+    concurrency: 10,
     maxChunkChars: 2000,
     providerID: "opencode-go",
     modelID: "muse-ember-1.1",
@@ -137,6 +78,7 @@ function parseCliArgs(argv: Array<string>): CliConfig {
     supplement: true,
     supplementThreshold: 0.8,
     retries: 4,
+    validateXsd: true,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -145,8 +87,12 @@ function parseCliArgs(argv: Array<string>): CliConfig {
       cfg.input = argv[++i] ?? cfg.input;
     } else if (arg === "--out") {
       cfg.out = argv[++i] ?? cfg.out;
+    } else if (arg === "--xml-dir") {
+      cfg.xmlDir = argv[++i] ?? cfg.xmlDir;
+    } else if (arg === "--xsd") {
+      cfg.xsdPath = argv[++i] ?? cfg.xsdPath;
     } else if (arg === "--concurrency") {
-      cfg.concurrency = Math.max(1, Number.parseInt(argv[++i] ?? "8", 10) || 8);
+      cfg.concurrency = Math.max(1, Number.parseInt(argv[++i] ?? "10", 10) || 10);
     } else if (arg === "--max-chunk-chars") {
       cfg.maxChunkChars = Math.max(800, Number.parseInt(argv[++i] ?? "2000", 10) || 2000);
     } else if (arg === "--model") {
@@ -168,6 +114,8 @@ function parseCliArgs(argv: Array<string>): CliConfig {
       cfg.serverPassword = argv[++i] ?? null;
     } else if (arg === "--no-supplement") {
       cfg.supplement = false;
+    } else if (arg === "--no-xsd") {
+      cfg.validateXsd = false;
     } else if (arg === "--retries") {
       cfg.retries = Math.max(1, Number.parseInt(argv[++i] ?? "4", 10) || 4);
     }
@@ -216,31 +164,38 @@ async function startOpencodeServer(
   return { proc, ...info };
 }
 
-const LlmNumericCriterionSchema = z.object({
-  kind: z.string().optional(),
-  raw: z.string().optional(),
+const LlmNumericSchema = z.object({
+  k: z.string().optional(),
+  v: z.string().optional(),
 });
 
-const LlmRawAtomSchema = z.object({
-  domain: z.string().nullish(),
-  topic: z.string().nullish(),
-  rule_type: z.string().nullish(),
-  summary: z.string().nullish(),
-  target_gender: z.string().nullish(),
-  target_group: z.string().nullish(),
-  conditions: z.array(z.unknown()).nullish(),
-  exceptions: z.array(z.unknown()).nullish(),
-  numeric_criteria: z.array(z.unknown()).nullish(),
-  sanction: z.string().nullish(),
-  procedure_required: z.string().nullish(),
-  vagueness_markers: z.array(z.unknown()).nullish(),
-  rights_signals: z.array(z.unknown()).nullish(),
-  section_heading: z.string().nullish(),
-  quote: z.string().nullish(),
+const LlmCompactRuleSchema = z.object({
+  id: z.string().nullish(),
+  k: z.string().nullish(),
+  str: z.string().nullish(),
+  d: z.string().nullish(),
+  b: z.string().nullish(),
+  bg: z.string().nullish(),
+  aux: z.string().nullish(),
+  dom: z.string().nullish(),
+  top: z.string().nullish(),
+  act: z.string().nullish(),
+  if: z.array(z.unknown()).nullish(),
+  ex: z.array(z.unknown()).nullish(),
+  t: z.array(z.unknown()).nullish(),
+  num: z.array(z.unknown()).nullish(),
+  proc: z.string().nullish(),
+  pen: z.string().nullish(),
+  ov: z.array(z.unknown()).nullish(),
+  vag: z.array(z.unknown()).nullish(),
+  sig: z.array(z.unknown()).nullish(),
+  sec: z.string().nullish(),
+  q: z.string().nullish(),
+  unrep: z.string().nullish(),
 });
 
 const LlmEnvelopeSchema = z.object({
-  items: z.array(z.unknown()),
+  r: z.array(z.unknown()),
 });
 
 const OpencodeErrorSchema = z.object({
@@ -277,7 +232,81 @@ const InputSchoolSchema = z.object({
   text: z.string(),
 });
 
-function parseStringArray(value: Array<unknown> | null | undefined): Array<string> {
+function normalizeKind(raw: string | null | undefined): LrmlStatementKind {
+  const s = raw?.trim().toUpperCase();
+  if (s === "C" || s === "CONSTITUTIVE") {
+    return "C";
+  }
+  if (s === "N" || s === "PENALTY") {
+    return "N";
+  }
+  return "P";
+}
+
+function normalizeStrength(raw: string | null | undefined): LrmlStrength {
+  const s = raw?.trim().toLowerCase();
+  if (s === "strict" || s === "strictstrength") {
+    return "strict";
+  }
+  if (s === "defeater") {
+    return "defeater";
+  }
+  return "defeasible";
+}
+
+function normalizeDeontic(raw: string | null | undefined): LrmlDeontic {
+  const s = raw?.trim();
+  if (!s) {
+    return "O";
+  }
+  const upper = s.toUpperCase();
+  if (upper === "O" || upper === "OBLIGATION" || /義務|指定|強制/.test(s)) {
+    return "O";
+  }
+  if (upper === "F" || upper === "PROHIBITION" || /禁止|不可/.test(s)) {
+    return "F";
+  }
+  if (upper === "P" || upper === "PERMISSION" || /許可|自由/.test(s)) {
+    return "P";
+  }
+  if (upper === "R" || upper === "RIGHT" || /権利/.test(s)) {
+    return "R";
+  }
+  if (upper === "G" || upper === "GUIDELINE" || /努力|心がけ|訓示/.test(s)) {
+    return "G";
+  }
+  return "O";
+}
+
+function normalizeGender(raw: string | null | undefined): LrmlBearerGender {
+  const s = raw?.trim();
+  if (!s) {
+    return "all";
+  }
+  if (s === "male" || s === "female" || s === "gender_asymmetric" || s === "all") {
+    return s;
+  }
+  if (/男/.test(s) && /女/.test(s)) {
+    return "gender_asymmetric";
+  }
+  if (/男/.test(s)) {
+    return "male";
+  }
+  if (/女/.test(s)) {
+    return "female";
+  }
+  return "all";
+}
+
+function normalizeSignal(raw: string): string {
+  const s = raw.trim();
+  if (s === "gender_asymmetric") {
+    return "男女別規定";
+  }
+  return s;
+}
+
+function parseStringList(value: Array<unknown> | null | undefined): Array<string> {
   if (!value) {
     return [];
   }
@@ -290,16 +319,14 @@ function parseStringArray(value: Array<unknown> | null | undefined): Array<strin
   return out;
 }
 
-function parseRawRuleAtoms(text: string): Array<RawRuleAtom> {
+function parseCompactRules(text: string): Array<LrmlCompactRule> {
   let cleaned = text.trim();
-  // コードフェンスが混入していた場合は剥がす
   if (cleaned.startsWith("```")) {
     cleaned = cleaned
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/, "")
       .trim();
   }
-  // 先頭・末尾の余計なテキストがあれば最外 JSON オブジェクトを切り出す
   const firstBrace = cleaned.indexOf("{");
   const lastBrace = cleaned.lastIndexOf("}");
   if (firstBrace >= 0 && lastBrace > firstBrace) {
@@ -308,53 +335,103 @@ function parseRawRuleAtoms(text: string): Array<RawRuleAtom> {
 
   const parsed: unknown = JSON.parse(cleaned);
   const env = LlmEnvelopeSchema.safeParse(parsed);
-  const rawList = env.success ? env.data.items : Array.isArray(parsed) ? parsed : [];
+  const rawList = env.success ? env.data.r : Array.isArray(parsed) ? parsed : [];
 
-  const atoms: Array<RawRuleAtom> = [];
-  for (const rawEntry of rawList) {
-    const parsedEntry = LlmRawAtomSchema.safeParse(rawEntry);
+  const rules: Array<LrmlCompactRule> = [];
+  for (let i = 0; i < rawList.length; i++) {
+    const parsedEntry = LlmCompactRuleSchema.safeParse(rawList[i]);
     if (!parsedEntry.success) {
       continue;
     }
-    const entry = parsedEntry.data;
-    const quote = entry.quote?.trim() ?? "";
-    const topic = entry.topic?.trim() ?? "";
-    if (!quote || !topic) {
+    const e = parsedEntry.data;
+    const q = e.q?.trim() ?? "";
+    const top = e.top?.trim() ?? "";
+    if (!q || !top) {
       continue;
     }
 
-    const numericCriteria: Array<{ kind: string; raw: string }> = [];
-    for (const rawNum of entry.numeric_criteria ?? []) {
-      const parsedNum = LlmNumericCriterionSchema.safeParse(rawNum);
-      if (parsedNum.success && parsedNum.data.raw?.trim()) {
-        numericCriteria.push({
-          kind: parsedNum.data.kind?.trim() || "other",
-          raw: parsedNum.data.raw.trim(),
-        });
+    const kind = normalizeKind(e.k);
+    const strength = normalizeStrength(e.str);
+    const gender = normalizeGender(e.b);
+
+    const nums: Array<{ k: string; v: string }> = [];
+    for (const rawNum of e.num ?? []) {
+      const pn = LlmNumericSchema.safeParse(rawNum);
+      if (pn.success && pn.data.v?.trim()) {
+        nums.push({ k: pn.data.k?.trim() || "other", v: pn.data.v.trim() });
       }
     }
 
-    atoms.push({
-      domain: entry.domain?.trim() || "その他",
-      topic,
-      rule_type: normalizeRuleType(entry.rule_type),
-      summary: entry.summary?.trim() || topic,
-      target_gender: normalizeTargetGender(entry.target_gender),
-      target_group: entry.target_group?.trim() || null,
-      conditions: parseStringArray(entry.conditions),
-      exceptions: parseStringArray(entry.exceptions),
-      numeric_criteria: numericCriteria,
-      sanction: entry.sanction?.trim() || null,
-      procedure_required: entry.procedure_required?.trim() || null,
-      vagueness_markers: parseStringArray(entry.vagueness_markers),
-      rights_signals: [
-        ...new Set(parseStringArray(entry.rights_signals).map(normalizeRightsSignal)),
-      ],
-      section_heading: entry.section_heading?.trim() || null,
-      quote,
-    });
+    const rule: LrmlCompactRule = {
+      id: e.id?.trim() || `r${i + 1}`,
+      dom: e.dom?.trim() || "その他",
+      top,
+      act: e.act?.trim() || top,
+      q,
+    };
+
+    if (kind !== "P") {
+      rule.k = kind;
+    }
+    if (kind !== "N" && strength !== "defeasible") {
+      rule.str = strength;
+    }
+    if (kind === "P" || kind === "N") {
+      rule.d = normalizeDeontic(e.d);
+    }
+    if (gender !== "all") {
+      rule.b = gender;
+    }
+    if (e.bg?.trim()) {
+      rule.bg = e.bg.trim();
+    }
+    if (e.aux?.trim()) {
+      rule.aux = e.aux.trim();
+    }
+
+    const ifList = parseStringList(e.if);
+    if (ifList.length > 0 && kind !== "N") {
+      rule.if = ifList;
+    }
+    const exList = parseStringList(e.ex);
+    if (exList.length > 0 && kind !== "N") {
+      rule.ex = exList;
+    }
+    const tList = parseStringList(e.t);
+    if (tList.length > 0) {
+      rule.t = tList;
+    }
+    if (nums.length > 0) {
+      rule.num = nums;
+    }
+    if (e.proc?.trim()) {
+      rule.proc = e.proc.trim();
+    }
+    if (kind === "P" && e.pen?.trim()) {
+      rule.pen = e.pen.trim();
+    }
+    const ovList = parseStringList(e.ov);
+    if (ovList.length > 0) {
+      rule.ov = ovList;
+    }
+    const vagList = parseStringList(e.vag);
+    if (vagList.length > 0) {
+      rule.vag = vagList;
+    }
+    const sigList = [...new Set(parseStringList(e.sig).map(normalizeSignal))];
+    if (sigList.length > 0) {
+      rule.sig = sigList;
+    }
+    if (e.sec?.trim()) {
+      rule.sec = e.sec.trim();
+    }
+    if (e.unrep?.trim()) {
+      rule.unrep = e.unrep.trim();
+    }
+
+    rules.push(rule);
   }
-  return atoms;
+  return rules;
 }
 
 class Semaphore {
@@ -386,7 +463,7 @@ class Semaphore {
   }
 }
 
-async function generateAtomsWithRetry(params: {
+async function generateRulesWithRetry(params: {
   baseUrl: string;
   authHeader: string;
   providerID: string;
@@ -395,7 +472,7 @@ async function generateAtomsWithRetry(params: {
   prompt: string;
   retries: number;
   semaphore: Semaphore;
-}): Promise<Array<RawRuleAtom>> {
+}): Promise<Array<LrmlCompactRule>> {
   let lastError: unknown = null;
 
   for (let attempt = 0; attempt < params.retries; attempt++) {
@@ -439,8 +516,7 @@ async function generateAtomsWithRetry(params: {
 
       const parsedPayload = OpencodeGenerateSchema.safeParse(JSON.parse(bodyText));
       const generatedText = parsedPayload.success ? (parsedPayload.data.data?.text ?? "") : "";
-
-      return parseRawRuleAtoms(generatedText);
+      return parseCompactRules(generatedText);
     } catch (error) {
       lastError = error;
       if (attempt + 1 < params.retries) {
@@ -455,6 +531,50 @@ async function generateAtomsWithRetry(params: {
     throw new Error(String(lastError.message));
   }
   throw new Error(String(lastError));
+}
+
+function batchValidateXsd(
+  xsdPath: string,
+  xmlFiles: Array<string>,
+): Map<string, { valid: boolean; error: string | null }> {
+  const results = new Map<string, { valid: boolean; error: string | null }>();
+  if (xmlFiles.length === 0) {
+    return results;
+  }
+
+  // 引数長上限を避けるため 200 ファイルずつ一括検証
+  const batchSize = 200;
+  for (let i = 0; i < xmlFiles.length; i += batchSize) {
+    const batch = xmlFiles.slice(i, i + batchSize);
+    const proc = spawnSync("java", ["scripts/extract-rules/ValidateLrml.java", xsdPath, ...batch], {
+      encoding: "utf8",
+      maxBuffer: 20 * 1024 * 1024,
+    });
+    const stdout = proc.stdout ?? "";
+    for (const line of stdout.split("\n")) {
+      if (!line.trim()) {
+        continue;
+      }
+      const [status, filePath, ...errParts] = line.split("\t");
+      if (filePath) {
+        results.set(filePath, {
+          valid: status === "OK",
+          error: status === "OK" ? null : errParts.join("\t") || "XSD validation failed",
+        });
+      }
+    }
+  }
+  return results;
+}
+
+function isExtractionRecord(value: unknown): value is LrmlExtractionRecord {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "schoolCode" in value &&
+    "stats" in value &&
+    "doc" in value
+  );
 }
 
 async function main() {
@@ -472,7 +592,7 @@ async function main() {
     }
   }
 
-  // 既に抽出済みの schoolCode を読み込んで再開可能にする
+  // チェックポイント再開: 既に抽出済みの schoolCode をスキップ
   const doneCodes = new Set<string>();
   try {
     const existingOut = await readFile(cfg.out, "utf8");
@@ -495,133 +615,185 @@ async function main() {
     `Loaded ${allSchools.length} schools (${doneCodes.size} already done, ${pendingSchools.length} to process)\n`,
   );
   process.stdout.write(
-    `Model: ${cfg.providerID}/${cfg.modelID}#${cfg.variant} | concurrency=${cfg.concurrency} | maxChunkChars=${cfg.maxChunkChars}\n`,
+    `Profile: ${LRML_PROFILE_ID} | Model: ${cfg.providerID}/${cfg.modelID}#${cfg.variant} | concurrency=${cfg.concurrency}\n`,
   );
 
-  if (pendingSchools.length === 0) {
-    process.stdout.write("Nothing to process.\n");
-    return;
-  }
-
   await mkdir(dirname(cfg.out), { recursive: true });
+  await mkdir(cfg.xmlDir, { recursive: true });
 
-  let ownedProc: ChildProcess | null = null;
-  let baseUrl = cfg.serverUrl ?? "";
-  let password = cfg.serverPassword ?? "";
+  if (pendingSchools.length > 0) {
+    let ownedProc: ChildProcess | null = null;
+    let baseUrl = cfg.serverUrl ?? "";
+    let password = cfg.serverPassword ?? "";
 
-  if (!baseUrl) {
-    const started = await startOpencodeServer(cfg.port);
-    ownedProc = started.proc;
-    baseUrl = started.url;
-    password = started.password;
-    process.stdout.write(`Started opencode serve at ${baseUrl}\n`);
+    if (!baseUrl) {
+      const started = await startOpencodeServer(cfg.port);
+      ownedProc = started.proc;
+      baseUrl = started.url;
+      password = started.password;
+      process.stdout.write(`Started opencode serve at ${baseUrl}\n`);
+    }
+
+    const authHeader = `Basic ${btoa(`opencode:${password}`)}`;
+    const semaphore = new Semaphore(cfg.concurrency);
+    let completed = 0;
+    let writeChain = Promise.resolve();
+
+    try {
+      const schoolTasks = pendingSchools.map(async (school) => {
+        const t0 = Date.now();
+        const chunks = buildSchoolChunks(school, cfg.maxChunkChars);
+
+        const chunkResults = await Promise.all(
+          chunks.map(async (chunk) => {
+            const prompt = buildExtractionPrompt(school, chunk);
+            const rules = await generateRulesWithRetry({
+              baseUrl,
+              authHeader,
+              providerID: cfg.providerID,
+              modelID: cfg.modelID,
+              variant: cfg.variant,
+              prompt,
+              retries: cfg.retries,
+              semaphore,
+            });
+            return rules.map((rule): ChunkRuleEntry => ({
+              rule,
+              chunkIndex: chunk.index,
+              chunkStart: chunk.charStart,
+            }));
+          }),
+        );
+
+        const combinedRaw = chunkResults.flat();
+        let measured = verifyAndBuildSchoolLrml(
+          school,
+          combinedRaw,
+          Date.now() - t0,
+          chunks.length,
+        );
+
+        if (
+          cfg.supplement &&
+          measured.stats.substantiveLineCoverage < cfg.supplementThreshold &&
+          measured.stats.uncoveredLineSamples.length > 0
+        ) {
+          const supPrompt = buildCoverageSupplementPrompt(
+            school,
+            measured.stats.uncoveredLineSamples,
+          );
+          try {
+            const supRules = await generateRulesWithRetry({
+              baseUrl,
+              authHeader,
+              providerID: cfg.providerID,
+              modelID: cfg.modelID,
+              variant: cfg.variant,
+              prompt: supPrompt,
+              retries: 2,
+              semaphore,
+            });
+            if (supRules.length > 0) {
+              combinedRaw.push(
+                ...supRules.map((rule): ChunkRuleEntry => ({
+                  rule,
+                  chunkIndex: -1,
+                  chunkStart: 0,
+                })),
+              );
+              measured = verifyAndBuildSchoolLrml(
+                school,
+                combinedRaw,
+                Date.now() - t0,
+                chunks.length,
+              );
+            }
+          } catch {
+            // 補完失敗時は初回結果を維持
+          }
+        }
+
+        const xmlPath = join(cfg.xmlDir, `${school.code}.lrml`);
+        await writeFile(xmlPath, measured.xml, "utf8");
+
+        const record: LrmlExtractionRecord = {
+          profile: LRML_PROFILE_ID,
+          schoolCode: school.code,
+          schoolName: school.schoolName,
+          prefecture: school.prefecture,
+          prefectureName: school.prefectureName,
+          url: school.url,
+          publishedAt: school.publishedAt,
+          modifiedAt: school.modifiedAt,
+          model: `${cfg.providerID}/${cfg.modelID}`,
+          variant: cfg.variant,
+          extractedAt: new Date().toISOString(),
+          stats: measured.stats,
+          doc: measured.doc,
+          quoteAudit: measured.quoteAudit,
+        };
+
+        writeChain = writeChain.then(async () => {
+          await appendFile(cfg.out, `${JSON.stringify(record)}\n`);
+          completed += 1;
+          const st = record.stats;
+          process.stdout.write(
+            `[${completed}/${pendingSchools.length}] ${school.code} ${school.schoolName} | chunks=${st.chunkCount} rules=${st.totalRules} exact=${(st.exactQuoteRate * 100).toFixed(1)}% charCov=${(st.substantiveCharCoverage * 100).toFixed(1)}% lineCov=${(st.substantiveLineCoverage * 100).toFixed(1)}% rt=${st.roundTripOk ? "OK" : "FAIL"} unrep=${st.unrepCount} (${(st.durationMs / 1000).toFixed(1)}s)\n`,
+          );
+        });
+        await writeChain;
+      });
+
+      await Promise.all(schoolTasks);
+    } finally {
+      if (ownedProc) {
+        ownedProc.kill("SIGTERM");
+      }
+    }
   }
 
-  const authHeader = `Basic ${btoa(`opencode:${password}`)}`;
-  const semaphore = new Semaphore(cfg.concurrency);
-  let completed = 0;
-  let writeChain = Promise.resolve();
+  // 全出力レコードの XML を公式 OASIS lrml-compact.xsd で一括検証し、JSONL に xsdValid を記録
+  if (cfg.validateXsd) {
+    const rawOut = await readFile(cfg.out, "utf8");
+    const records: Array<LrmlExtractionRecord> = [];
+    const xmlFiles: Array<string> = [];
 
-  try {
-    const schoolTasks = pendingSchools.map(async (school) => {
-      const t0 = Date.now();
-      const chunks = buildSchoolChunks(school, cfg.maxChunkChars);
+    for (const line of rawOut.split("\n")) {
+      if (!line.trim()) {
+        continue;
+      }
+      const parsed: unknown = JSON.parse(line);
+      if (isExtractionRecord(parsed)) {
+        records.push(parsed);
+        const xmlPath = join(cfg.xmlDir, `${parsed.schoolCode}.lrml`);
+        await writeFile(xmlPath, jsonToLegalRuleML(parsed.doc), "utf8");
+        xmlFiles.push(xmlPath);
+      }
+    }
 
-      // 学校内の全チャンクを並列抽出
-      const chunkResults = await Promise.all(
-        chunks.map(async (chunk) => {
-          const prompt = buildExtractionPrompt(school, chunk);
-          const atoms = await generateAtomsWithRetry({
-            baseUrl,
-            authHeader,
-            providerID: cfg.providerID,
-            modelID: cfg.modelID,
-            variant: cfg.variant,
-            prompt,
-            retries: cfg.retries,
-            semaphore,
-          });
-          return atoms.map((atom) => ({
-            atom,
-            chunkIndex: chunk.index,
-            chunkStart: chunk.charStart,
-          }));
-        }),
-      );
-
-      const combinedRaw = chunkResults.flat();
-      let measured = verifyAndMeasureSchool(school, combinedRaw, Date.now() - t0, chunks.length);
-
-      // 実質行カバレッジが閾値未満なら、未抽出行だけを対象に 1 回だけ補完抽出
-      if (
-        cfg.supplement &&
-        measured.stats.substantiveLineCoverage < cfg.supplementThreshold &&
-        measured.stats.uncoveredLineSamples.length > 0
-      ) {
-        const supPrompt = buildCoverageSupplementPrompt(
-          school,
-          measured.stats.uncoveredLineSamples,
-        );
-        try {
-          const supAtoms = await generateAtomsWithRetry({
-            baseUrl,
-            authHeader,
-            providerID: cfg.providerID,
-            modelID: cfg.modelID,
-            variant: cfg.variant,
-            prompt: supPrompt,
-            retries: 2,
-            semaphore,
-          });
-          if (supAtoms.length > 0) {
-            combinedRaw.push(
-              ...supAtoms.map((atom) => ({
-                atom,
-                chunkIndex: -1,
-                chunkStart: 0,
-              })),
-            );
-            measured = verifyAndMeasureSchool(school, combinedRaw, Date.now() - t0, chunks.length);
-          }
-        } catch {
-          // 補完パスの失敗は初回結果を維持
+    process.stdout.write(
+      `Validating ${xmlFiles.length} LegalRuleML XML files against ${cfg.xsdPath}...\n`,
+    );
+    const xsdResults = batchValidateXsd(cfg.xsdPath, xmlFiles);
+    let xsdPassed = 0;
+    const updatedLines: Array<string> = [];
+    for (const rec of records) {
+      const xmlPath = join(cfg.xmlDir, `${rec.schoolCode}.lrml`);
+      const res = xsdResults.get(xmlPath);
+      if (res) {
+        rec.stats.xsdValid = res.valid;
+        rec.stats.xsdError = res.error;
+        if (res.valid) {
+          xsdPassed += 1;
         }
       }
-
-      const record: SchoolExtractionRecord = {
-        schemaVersion: SCHEMA_VERSION,
-        schoolCode: school.code,
-        schoolName: school.schoolName,
-        prefecture: school.prefecture,
-        prefectureName: school.prefectureName,
-        url: school.url,
-        publishedAt: school.publishedAt,
-        modifiedAt: school.modifiedAt,
-        model: `${cfg.providerID}/${cfg.modelID}`,
-        variant: cfg.variant,
-        extractedAt: new Date().toISOString(),
-        stats: measured.stats,
-        items: measured.items,
-      };
-
-      // JSONL への追記を直列化して行破損を防ぐ
-      writeChain = writeChain.then(async () => {
-        await appendFile(cfg.out, `${JSON.stringify(record)}\n`);
-        completed += 1;
-        const st = record.stats;
-        process.stdout.write(
-          `[${completed}/${pendingSchools.length}] ${school.code} ${school.schoolName} | chunks=${st.chunkCount} items=${st.totalItems} exact=${(st.exactQuoteRate * 100).toFixed(1)}% verified=${(st.verifiedQuoteRate * 100).toFixed(1)}% charCov=${(st.substantiveCharCoverage * 100).toFixed(1)}% lineCov=${(st.substantiveLineCoverage * 100).toFixed(1)}% (${(st.durationMs / 1000).toFixed(1)}s)\n`,
-        );
-      });
-      await writeChain;
-    });
-
-    await Promise.all(schoolTasks);
-    process.stdout.write(`Done: wrote ${completed} schools -> ${cfg.out}\n`);
-  } finally {
-    if (ownedProc) {
-      ownedProc.kill("SIGTERM");
+      updatedLines.push(JSON.stringify(rec));
     }
+
+    await writeFile(cfg.out, `${updatedLines.join("\n")}\n`, "utf8");
+    process.stdout.write(
+      `Official OASIS XSD validation: ${xsdPassed}/${records.length} passed (${((xsdPassed / Math.max(1, records.length)) * 100).toFixed(1)}%)\n`,
+    );
   }
 }
 

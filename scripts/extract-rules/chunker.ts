@@ -1,4 +1,4 @@
-import type { InputSchoolRecord, SchoolChunk } from "./types";
+import type { InputSchoolRecord, SchoolChunk } from "./lrml-types";
 
 const EDITORIAL_LEAD_RE =
   /(?:情報公開請求(?:で|により)開示された|交付された|情報提供された|提供された).*?(?:校則|規則|心得).*?掲載しています。?$/;
