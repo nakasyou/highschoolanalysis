@@ -54,6 +54,7 @@ interface CliConfig {
   port: number;
   serverUrl: string | null;
   serverPassword: string | null;
+  serviceTier: string | null;
   supplement: boolean;
   supplementThreshold: number;
   retries: number;
@@ -75,6 +76,7 @@ function parseCliArgs(argv: Array<string>): CliConfig {
     port: 49_812,
     serverUrl: null,
     serverPassword: null,
+    serviceTier: null,
     supplement: true,
     supplementThreshold: 0.8,
     retries: 4,
@@ -112,6 +114,8 @@ function parseCliArgs(argv: Array<string>): CliConfig {
       cfg.serverUrl = argv[++i] ?? null;
     } else if (arg === "--password") {
       cfg.serverPassword = argv[++i] ?? null;
+    } else if (arg === "--service-tier") {
+      cfg.serviceTier = argv[++i] ?? null;
     } else if (arg === "--no-supplement") {
       cfg.supplement = false;
     } else if (arg === "--no-xsd") {
@@ -207,6 +211,32 @@ const OpencodeErrorSchema = z.object({
 
 const OpencodeGenerateSchema = z.object({
   data: z.object({ text: z.string().optional() }).optional(),
+});
+
+const OpenAiChatSchema = z.object({
+  choices: z
+    .array(
+      z.object({
+        message: z.object({ content: z.string().nullable().optional() }).optional(),
+      }),
+    )
+    .optional(),
+});
+
+const FireworksConfigSchema = z.object({
+  provider: z
+    .object({
+      "nexus-fireworks": z
+        .object({
+          options: z.object({
+            apiKey: z.string(),
+            baseURL: z.string(),
+            headers: z.record(z.string(), z.string()).optional(),
+          }),
+        })
+        .optional(),
+    })
+    .optional(),
 });
 
 const CheckpointLineSchema = z.object({
@@ -512,11 +542,14 @@ class Semaphore {
 }
 
 async function generateRulesWithRetry(params: {
+  mode: "opencode" | "openai-compat";
   baseUrl: string;
   authHeader: string;
+  extraHeaders?: Record<string, string>;
   providerID: string;
   modelID: string;
   variant: string;
+  serviceTier: string | null;
   prompt: string;
   retries: number;
   semaphore: Semaphore;
@@ -526,21 +559,37 @@ async function generateRulesWithRetry(params: {
   for (let attempt = 0; attempt < params.retries; attempt++) {
     await params.semaphore.acquire();
     try {
-      const response = await fetch(`${params.baseUrl}/api/experimental/generate/text`, {
+      const endpoint =
+        params.mode === "openai-compat"
+          ? `${params.baseUrl}/chat/completions`
+          : `${params.baseUrl}/api/experimental/generate/text`;
+      const payloadBody =
+        params.mode === "openai-compat"
+          ? {
+              model: params.modelID,
+              messages: [{ role: "user", content: params.prompt }],
+              max_tokens: 16_384,
+              ...(params.serviceTier ? { service_tier: params.serviceTier } : null),
+              ...(params.variant ? { reasoning_effort: params.variant } : null),
+            }
+          : {
+              prompt: params.prompt,
+              model: {
+                providerID: params.providerID,
+                id: params.modelID,
+                variant: params.variant,
+              },
+            };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           Authorization: params.authHeader,
           "Content-Type": "application/json",
           Accept: "application/json",
+          ...(params.extraHeaders ?? null),
         },
-        body: JSON.stringify({
-          prompt: params.prompt,
-          model: {
-            providerID: params.providerID,
-            id: params.modelID,
-            variant: params.variant,
-          },
-        }),
+        body: JSON.stringify(payloadBody),
       });
 
       const bodyText = await response.text();
@@ -562,8 +611,17 @@ async function generateRulesWithRetry(params: {
         throw lastError;
       }
 
-      const parsedPayload = OpencodeGenerateSchema.safeParse(JSON.parse(bodyText));
-      const generatedText = parsedPayload.success ? (parsedPayload.data.data?.text ?? "") : "";
+      const rawJson: unknown = JSON.parse(bodyText);
+      let generatedText = "";
+      if (params.mode === "openai-compat") {
+        const parsedChat = OpenAiChatSchema.safeParse(rawJson);
+        generatedText = parsedChat.success
+          ? (parsedChat.data.choices?.[0]?.message?.content ?? "")
+          : "";
+      } else {
+        const parsedPayload = OpencodeGenerateSchema.safeParse(rawJson);
+        generatedText = parsedPayload.success ? (parsedPayload.data.data?.text ?? "") : "";
+      }
       return parseCompactRules(generatedText);
     } catch (error) {
       lastError = error;
@@ -671,18 +729,42 @@ async function main() {
 
   if (pendingSchools.length > 0) {
     let ownedProc: ChildProcess | null = null;
+    let mode: "opencode" | "openai-compat" = "opencode";
     let baseUrl = cfg.serverUrl ?? "";
-    let password = cfg.serverPassword ?? "";
+    let authHeader = "";
+    let extraHeaders: Record<string, string> | undefined;
 
-    if (!baseUrl) {
-      const started = await startOpencodeServer(cfg.port);
-      ownedProc = started.proc;
-      baseUrl = started.url;
-      password = started.password;
-      process.stdout.write(`Started opencode serve at ${baseUrl}\n`);
+    if (cfg.providerID === "nexus-fireworks") {
+      mode = "openai-compat";
+      const homeDir = process.env.HOME ?? "";
+      const ocRaw = await readFile(join(homeDir, ".config/opencode/opencode.json"), "utf8");
+      const parsedCfg = FireworksConfigSchema.safeParse(JSON.parse(ocRaw));
+      const fw = parsedCfg.success
+        ? parsedCfg.data.provider?.["nexus-fireworks"]?.options
+        : undefined;
+      if (!fw) {
+        throw new Error(
+          "nexus-fireworks provider options not found in ~/.config/opencode/opencode.json",
+        );
+      }
+      baseUrl = fw.baseURL.replace(/\/$/, "");
+      authHeader = `Bearer ${fw.apiKey}`;
+      extraHeaders = fw.headers;
+      process.stdout.write(
+        `Using Fireworks Nexus direct endpoint (${baseUrl}) | service_tier=${cfg.serviceTier ?? "default"}\n`,
+      );
+    } else {
+      let password = cfg.serverPassword ?? "";
+      if (!baseUrl) {
+        const started = await startOpencodeServer(cfg.port);
+        ownedProc = started.proc;
+        baseUrl = started.url;
+        password = started.password;
+        process.stdout.write(`Started opencode serve at ${baseUrl}\n`);
+      }
+      authHeader = `Basic ${btoa(`opencode:${password}`)}`;
     }
 
-    const authHeader = `Basic ${btoa(`opencode:${password}`)}`;
     const semaphore = new Semaphore(cfg.concurrency);
     const errorLogPath = `${cfg.out}.errors.jsonl`;
     let completed = 0;
@@ -699,11 +781,14 @@ async function main() {
           chunks.map(async (chunk) => {
             const prompt = buildExtractionPrompt(school, chunk);
             const rules = await generateRulesWithRetry({
+              mode,
               baseUrl,
               authHeader,
+              extraHeaders,
               providerID: cfg.providerID,
               modelID: cfg.modelID,
               variant: cfg.variant,
+              serviceTier: cfg.serviceTier,
               prompt,
               retries: cfg.retries,
               semaphore,
@@ -735,11 +820,14 @@ async function main() {
           );
           try {
             const supRules = await generateRulesWithRetry({
+              mode,
               baseUrl,
               authHeader,
+              extraHeaders,
               providerID: cfg.providerID,
               modelID: cfg.modelID,
               variant: cfg.variant,
+              serviceTier: cfg.serviceTier,
               prompt: supPrompt,
               retries: 2,
               semaphore,
