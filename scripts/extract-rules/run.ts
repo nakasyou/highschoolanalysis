@@ -20,7 +20,8 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import { z } from "zod";
@@ -541,8 +542,54 @@ class Semaphore {
   }
 }
 
+async function runCodexExec(params: {
+  modelID: string;
+  effort: string;
+  prompt: string;
+}): Promise<string> {
+  const outPath = join(
+    tmpdir(),
+    `lrml-codex-${Date.now()}-${Math.random().toString(36).slice(2, 10)}.txt`,
+  );
+  const args = [
+    "exec",
+    "-m",
+    params.modelID,
+    ...(params.effort ? ["--effort", params.effort] : []),
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "-o",
+    outPath,
+    "-",
+  ];
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const child = spawn("codex", args, { stdio: ["pipe", "ignore", "pipe"] });
+      let stderrBuf = "";
+      const decoder = new TextDecoder();
+      child.stderr?.on("data", (chunk: Uint8Array) => {
+        stderrBuf += decoder.decode(chunk, { stream: true });
+      });
+      child.on("error", (err) => reject(err));
+      child.on("close", (code) => {
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(`codex exec exited (${String(code)}): ${stderrBuf.slice(-240)}`));
+        }
+      });
+      child.stdin?.end(params.prompt, "utf8");
+    });
+    return await readFile(outPath, "utf8");
+  } finally {
+    await rm(outPath, { force: true });
+  }
+}
+
 async function generateRulesWithRetry(params: {
-  mode: "opencode" | "openai-compat";
+  mode: "opencode" | "openai-compat" | "codex";
   baseUrl: string;
   authHeader: string;
   extraHeaders?: Record<string, string>;
@@ -559,6 +606,14 @@ async function generateRulesWithRetry(params: {
   for (let attempt = 0; attempt < params.retries; attempt++) {
     await params.semaphore.acquire();
     try {
+      if (params.mode === "codex") {
+        const generatedText = await runCodexExec({
+          modelID: params.modelID,
+          effort: params.variant,
+          prompt: params.prompt,
+        });
+        return parseCompactRules(generatedText);
+      }
       const endpoint =
         params.mode === "openai-compat"
           ? `${params.baseUrl}/chat/completions`
@@ -729,12 +784,17 @@ async function main() {
 
   if (pendingSchools.length > 0) {
     let ownedProc: ChildProcess | null = null;
-    let mode: "opencode" | "openai-compat" = "opencode";
+    let mode: "opencode" | "openai-compat" | "codex" = "opencode";
     let baseUrl = cfg.serverUrl ?? "";
     let authHeader = "";
     let extraHeaders: Record<string, string> | undefined;
 
-    if (cfg.providerID === "nexus-fireworks") {
+    if (cfg.providerID === "codex") {
+      mode = "codex";
+      process.stdout.write(
+        `Using Codex CLI (codex exec -m ${cfg.modelID} --effort ${cfg.variant})\n`,
+      );
+    } else if (cfg.providerID === "nexus-fireworks") {
       mode = "openai-compat";
       const homeDir = process.env.HOME ?? "";
       const ocRaw = await readFile(join(homeDir, ".config/opencode/opencode.json"), "utf8");
