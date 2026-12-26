@@ -2,13 +2,16 @@ import type { InputSchoolRecord, SchoolChunk } from "./lrml-types";
 
 const EDITORIAL_LEAD_RE =
   /(?:情報公開請求(?:で|により)開示された|交付された|情報提供された|提供された).*?(?:校則|規則|心得).*?掲載しています。?$/;
+const NO_DOCUMENT_RE =
+  /(?:開示された(?:当該高校の)?文書はありません|東日本大震災の影響により現在、休校|深く哀悼の意を表します)/;
+const OFFICIAL_NOTICE_RE = /^この学校の校則は公式に公開されています。参照:?$/;
 const TOC_HEADER_RE = /^このページの目次$/;
 const CSS_SELECTOR_LINE_RE = /^[.#@][a-zA-Z0-9_.\s,:>+~-]+\{\s*$/;
 const CSS_DECLARATION_LINE_RE = /^[a-z-]+\s*:\s*[^;\u3000-\u9FFF]+;?\s*$/;
 const CSS_CLOSE_BRACE_RE = /^\}\s*$/;
 
 /**
- * kousoku.org の導入注記・自動生成目次・混入CSSなど「校則本体ではないメタ行」を判定する。
+ * kousoku.org の導入注記・自動生成目次・混入CSS・非開示案内など「校則本体ではないメタ行」を判定する。
  * 原文の改変は行わず、チャンク分割と実質カバレッジ計算のみで使用する。
  */
 export function isMetaBoilerplateLine(line: string, prevLine?: string): boolean {
@@ -17,6 +20,12 @@ export function isMetaBoilerplateLine(line: string, prevLine?: string): boolean 
     return true;
   }
   if (EDITORIAL_LEAD_RE.test(trimmed)) {
+    return true;
+  }
+  if (NO_DOCUMENT_RE.test(trimmed)) {
+    return true;
+  }
+  if (OFFICIAL_NOTICE_RE.test(trimmed)) {
     return true;
   }
   if (TOC_HEADER_RE.test(trimmed)) {
@@ -31,6 +40,10 @@ export function isMetaBoilerplateLine(line: string, prevLine?: string): boolean 
   }
   // 「このページの目次」直後の連結見出し行 (kousoku.org WordPress TOC ブロック)
   if (prevLine && TOC_HEADER_RE.test(prevLine.trim())) {
+    return true;
+  }
+  // 「この学校の校則は公式に公開されています。参照:」直後のリンクラベル行
+  if (prevLine && OFFICIAL_NOTICE_RE.test(prevLine.trim())) {
     return true;
   }
   return false;
@@ -83,16 +96,9 @@ export function buildSchoolChunks(
   }
 
   const substantiveSpans = paraSpans.filter((s) => !s.isBoilerplate);
-  if (substantiveSpans.length === 0) {
-    return [
-      {
-        index: 0,
-        headings: [],
-        text: fullText,
-        charStart: 0,
-        charEnd: fullText.length,
-      },
-    ];
+  const hasNonHeadingContent = substantiveSpans.some((s) => !s.isHeading);
+  if (substantiveSpans.length === 0 || !hasNonHeadingContent) {
+    return [];
   }
 
   // セクション見出しを優先的な分割点にしつつ、maxChunkChars 以内でまとめる

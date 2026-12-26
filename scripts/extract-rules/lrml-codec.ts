@@ -42,6 +42,12 @@ const XML_TO_STRENGTH: Record<string, LrmlStrength> = {
   defeater: "defeater",
 };
 
+const VALID_NUM_OPS = new Set(["eq", "lt", "lte", "gt", "gte", "range"]);
+
+function isValidNumOp(v: string | undefined): v is NonNullable<LrmlNumeric["op"]> {
+  return typeof v === "string" && VALID_NUM_OPS.has(v);
+}
+
 function isValidKind(v: string | undefined): v is LrmlStatementKind {
   return v === "P" || v === "C" || v === "N";
 }
@@ -158,12 +164,30 @@ export function canonicalizeLrmlDocument(doc: LrmlSchoolDocument): LrmlSchoolDoc
     }
 
     const ifConds = dedupeStrings(raw.if);
+    const orGroups: Array<Array<string>> = [];
+    if (kind !== "N") {
+      for (const group of raw.or ?? []) {
+        const cleaned = dedupeStrings(group);
+        if (cleaned.length >= 2) {
+          orGroups.push(cleaned);
+        } else if (cleaned.length === 1 && cleaned[0] && !ifConds.includes(cleaned[0])) {
+          ifConds.push(cleaned[0]);
+        }
+      }
+    }
     if (ifConds.length > 0 && kind !== "N") {
       out.if = ifConds;
+    }
+    if (orGroups.length > 0) {
+      out.or = orGroups;
     }
     const exceptions = dedupeStrings(raw.ex);
     if (exceptions.length > 0 && kind !== "N") {
       out.ex = exceptions;
+    }
+    const alts = dedupeStrings(raw.alt);
+    if (alts.length > 0) {
+      out.alt = alts;
     }
 
     // t: ISO日付は lrml:Times に分離し、季節・時間帯表現は ruleml:if sr:time に置く。
@@ -181,7 +205,11 @@ export function canonicalizeLrmlDocument(doc: LrmlSchoolDocument): LrmlSchoolDoc
       const k = n.k.trim() || "other";
       const v = n.v.trim();
       if (v) {
-        nums.push({ k, v });
+        const entry: LrmlNumeric = { k, v };
+        if (isValidNumOp(n.op)) {
+          entry.op = n.op;
+        }
+        nums.push(entry);
       }
     }
     if (nums.length > 0) {
@@ -191,8 +219,17 @@ export function canonicalizeLrmlDocument(doc: LrmlSchoolDocument): LrmlSchoolDoc
     if (raw.proc?.trim()) {
       out.proc = raw.proc.trim();
     }
-    if (kind === "P" && raw.pen?.trim()) {
-      out.pen = raw.pen.trim();
+    if (kind === "P" && raw.pen) {
+      if (Array.isArray(raw.pen)) {
+        const steps = dedupeStrings(raw.pen);
+        if (steps.length >= 2) {
+          out.pen = steps;
+        } else if (steps.length === 1 && steps[0]) {
+          out.pen = steps[0];
+        }
+      } else if (raw.pen.trim()) {
+        out.pen = raw.pen.trim();
+      }
     }
 
     const ovTargets: Array<string> = [];
@@ -262,11 +299,17 @@ function renderHeadAtom(
       lines.push(renderSlotInd("sr:aux", rule.aux, `${indent}  `));
     }
   }
+  for (const a of rule.alt ?? []) {
+    lines.push(renderSlotInd("sr:alt", a, `${indent}  `));
+  }
   if (rule.proc) {
     lines.push(renderSlotInd("sr:proc", rule.proc, `${indent}  `));
   }
   for (const n of rule.num ?? []) {
-    lines.push(renderSlotInd(`sr:num/${encodeCurieToken(n.k)}`, n.v, `${indent}  `));
+    const numIri = n.op
+      ? `sr:num/${encodeCurieToken(n.k)}/${n.op}`
+      : `sr:num/${encodeCurieToken(n.k)}`;
+    lines.push(renderSlotInd(numIri, n.v, `${indent}  `));
   }
   for (const v of rule.vag ?? []) {
     lines.push(renderSlotInd("sr:vag", v, `${indent}  `));
@@ -314,6 +357,7 @@ function renderDeonticFormula(
 
 function renderRuleIf(rule: LrmlCompactRule, indent: string): string | null {
   const conds = rule.if ?? [];
+  const orGroups = rule.or ?? [];
   const exs = rule.ex ?? [];
   const nonIsoTimes = (rule.t ?? []).filter((t) => !ISO_DATE_RE.test(t));
 
@@ -322,6 +366,15 @@ function renderRuleIf(rule: LrmlCompactRule, indent: string): string | null {
     atoms.push(
       `${indent}    <ruleml:Atom><ruleml:Rel iri="sr:cond"/><ruleml:Ind>${escapeXmlText(c)}</ruleml:Ind></ruleml:Atom>`,
     );
+  }
+  for (const group of orGroups) {
+    const disjuncts = group
+      .map(
+        (d) =>
+          `${indent}      <ruleml:Atom><ruleml:Rel iri="sr:cond"/><ruleml:Ind>${escapeXmlText(d)}</ruleml:Ind></ruleml:Atom>`,
+      )
+      .join("\n");
+    atoms.push(`${indent}    <ruleml:Or>\n${disjuncts}\n${indent}    </ruleml:Or>`);
   }
   for (const t of nonIsoTimes) {
     atoms.push(
@@ -338,7 +391,10 @@ function renderRuleIf(rule: LrmlCompactRule, indent: string): string | null {
     return null;
   }
   if (atoms.length === 1) {
-    const single = atoms[0]?.replace(`${indent}    `, `${indent}  `) ?? "";
+    const single = (atoms[0] ?? "")
+      .split("\n")
+      .map((line) => (line.startsWith(`${indent}  `) ? line.slice(2) : line))
+      .join("\n");
     return `${indent}<ruleml:if>\n${single}\n${indent}</ruleml:if>`;
   }
   return `${indent}<ruleml:if>\n${indent}  <ruleml:And>\n${atoms.join("\n")}\n${indent}  </ruleml:And>\n${indent}</ruleml:if>`;
@@ -475,19 +531,38 @@ export function jsonToLegalRuleML(inputDoc: LrmlSchoolDocument): string {
 
     lines.push(`    </${stmtTag}>`);
 
-    // インライン制裁 pen は OASIS 標準通り PenaltyStatement + ReparationStatement に展開
+    // インライン制裁 pen は OASIS 標準通り PenaltyStatement (+ 段階制裁は SuborderList) + ReparationStatement に展開
     if (kind === "P" && rule.pen) {
       const penKey = `pen_${rule.id}`;
       const repKey = `rep_${rule.id}`;
       lines.push(
         `    <lrml:PenaltyStatement key="${penKey}">`,
         '      <lrml:hasType iri="sr:inlinePenalty"/>',
-        "      <lrml:Obligation>",
-        "        <ruleml:Atom>",
-        '          <ruleml:Rel iri="sr:penalty"/>',
-        `          <ruleml:Ind>${escapeXmlText(rule.pen)}</ruleml:Ind>`,
-        "        </ruleml:Atom>",
-        "      </lrml:Obligation>",
+      );
+      if (Array.isArray(rule.pen)) {
+        lines.push(`      <lrml:SuborderList key="sub_${penKey}">`);
+        for (const step of rule.pen) {
+          lines.push(
+            "        <lrml:Obligation>",
+            "          <ruleml:Atom>",
+            '            <ruleml:Rel iri="sr:penalty"/>',
+            `            <ruleml:Ind>${escapeXmlText(step)}</ruleml:Ind>`,
+            "          </ruleml:Atom>",
+            "        </lrml:Obligation>",
+          );
+        }
+        lines.push("      </lrml:SuborderList>");
+      } else {
+        lines.push(
+          "      <lrml:Obligation>",
+          "        <ruleml:Atom>",
+          '          <ruleml:Rel iri="sr:penalty"/>',
+          `          <ruleml:Ind>${escapeXmlText(rule.pen)}</ruleml:Ind>`,
+          "        </ruleml:Atom>",
+          "      </lrml:Obligation>",
+        );
+      }
+      lines.push(
         "    </lrml:PenaltyStatement>",
         `    <lrml:ReparationStatement key="${repKey}">`,
         `      <lrml:Reparation key="r_${repKey}">`,
@@ -524,6 +599,7 @@ function findChildren(node: XmlNode, tag: string): Array<XmlNode> {
 }
 
 function parseAtomSlots(atom: XmlNode, out: LrmlCompactRule, readPartySlots: boolean): void {
+  const alts: Array<string> = [];
   const nums: Array<LrmlNumeric> = [];
   const vags: Array<string> = [];
 
@@ -542,10 +618,24 @@ function parseAtomSlots(atom: XmlNode, out: LrmlCompactRule, readPartySlots: boo
       out.bg = val;
     } else if (readPartySlots && iri === "sr:aux" && val) {
       out.aux = val;
+    } else if (iri === "sr:alt" && val) {
+      alts.push(val);
     } else if (iri === "sr:proc" && val) {
       out.proc = val;
     } else if (iri.startsWith("sr:num/")) {
-      nums.push({ k: decodeCurieToken(iri.slice("sr:num/".length)), v: val });
+      const rest = iri.slice("sr:num/".length);
+      const slashIdx = rest.indexOf("/");
+      if (slashIdx > 0) {
+        const k = decodeCurieToken(rest.slice(0, slashIdx));
+        const op = rest.slice(slashIdx + 1);
+        const entry: LrmlNumeric = { k, v: val };
+        if (isValidNumOp(op)) {
+          entry.op = op;
+        }
+        nums.push(entry);
+      } else {
+        nums.push({ k: decodeCurieToken(rest), v: val });
+      }
     } else if (iri === "sr:vag" && val) {
       vags.push(val);
     } else if (iri === "sr:sec" && val) {
@@ -553,6 +643,9 @@ function parseAtomSlots(atom: XmlNode, out: LrmlCompactRule, readPartySlots: boo
     }
   }
 
+  if (alts.length > 0) {
+    out.alt = alts;
+  }
   if (nums.length > 0) {
     out.num = nums;
   }
@@ -680,7 +773,7 @@ export function legalRuleMLToJson(xml: string): LrmlSchoolDocument {
 
   // Statements パース
   const stmtsNode = findChild(root, "lrml:Statements");
-  const inlinePenalties = new Map<string, string>();
+  const inlinePenalties = new Map<string, string | Array<string>>();
   const reparations = new Map<string, string>();
   const overrides = new Map<string, Array<string>>();
   const rules: Array<LrmlCompactRule> = [];
@@ -718,11 +811,26 @@ export function legalRuleMLToJson(xml: string): LrmlSchoolDocument {
 
     // インライン展開された PenaltyStatement は元の PrescriptiveStatement.pen へ戻す
     if (child.tag === "lrml:PenaltyStatement" && hasTypes.includes("sr:inlinePenalty")) {
-      const ob = findChild(child, "lrml:Obligation");
-      const atom = ob ? findChild(ob, "ruleml:Atom") : undefined;
-      const ind = atom ? findChild(atom, "ruleml:Ind") : undefined;
-      if (key && ind?.text) {
-        inlinePenalties.set(key, ind.text);
+      const suborder = findChild(child, "lrml:SuborderList");
+      if (suborder) {
+        const steps: Array<string> = [];
+        for (const ob of findChildren(suborder, "lrml:Obligation")) {
+          const atom = findChild(ob, "ruleml:Atom");
+          const ind = atom ? findChild(atom, "ruleml:Ind") : undefined;
+          if (ind?.text) {
+            steps.push(ind.text);
+          }
+        }
+        if (key && steps.length > 0) {
+          inlinePenalties.set(key, steps);
+        }
+      } else {
+        const ob = findChild(child, "lrml:Obligation");
+        const atom = ob ? findChild(ob, "ruleml:Atom") : undefined;
+        const ind = atom ? findChild(atom, "ruleml:Ind") : undefined;
+        if (key && ind?.text) {
+          inlinePenalties.set(key, ind.text);
+        }
       }
       continue;
     }
@@ -798,6 +906,7 @@ export function legalRuleMLToJson(xml: string): LrmlSchoolDocument {
           const andNode = findChild(ifNode, "ruleml:And");
           const premiseNodes = andNode ? andNode.children : ifNode.children;
           const conds: Array<string> = [];
+          const orGroups: Array<Array<string>> = [];
           const nonIsoTimes: Array<string> = [];
           const exs: Array<string> = [];
 
@@ -809,6 +918,17 @@ export function legalRuleMLToJson(xml: string): LrmlSchoolDocument {
                 conds.push(indText);
               } else if (relIri === "sr:time" && indText) {
                 nonIsoTimes.push(indText);
+              }
+            } else if (pNode.tag === "ruleml:Or") {
+              const disjuncts: Array<string> = [];
+              for (const dAtom of findChildren(pNode, "ruleml:Atom")) {
+                const indText = findChild(dAtom, "ruleml:Ind")?.text ?? "";
+                if (indText) {
+                  disjuncts.push(indText);
+                }
+              }
+              if (disjuncts.length > 0) {
+                orGroups.push(disjuncts);
               }
             } else if (pNode.tag === "ruleml:Naf") {
               const atom = findChild(pNode, "ruleml:Atom");
@@ -822,6 +942,9 @@ export function legalRuleMLToJson(xml: string): LrmlSchoolDocument {
 
           if (conds.length > 0) {
             rule.if = conds;
+          }
+          if (orGroups.length > 0) {
+            rule.or = orGroups;
           }
           if (exs.length > 0) {
             rule.ex = exs;
@@ -907,8 +1030,14 @@ export function legalRuleMLToJson(xml: string): LrmlSchoolDocument {
     if (r.if !== undefined) {
       ordered.if = r.if;
     }
+    if (r.or !== undefined) {
+      ordered.or = r.or;
+    }
     if (r.ex !== undefined) {
       ordered.ex = r.ex;
+    }
+    if (r.alt !== undefined) {
+      ordered.alt = r.alt;
     }
     if (r.t !== undefined) {
       ordered.t = r.t;

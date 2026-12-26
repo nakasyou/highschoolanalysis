@@ -88,7 +88,9 @@ const genders = countBy(allRules.map((r) => r.b ?? "all"));
 const domains = countBy(allRules.map((r) => r.dom));
 const topics = countBy(allRules.map((r) => r.top));
 const auxParties = countBy(allRules.map((r) => r.aux ?? ""));
-const penalties = countBy(allRules.map((r) => r.pen ?? ""));
+const penalties = countBy(
+  allRules.flatMap((r) => (Array.isArray(r.pen) ? r.pen : r.pen ? [r.pen] : [])),
+);
 const procs = countBy(allRules.map((r) => r.proc ?? ""));
 const vagueness = countBy(allRules.flatMap((r) => r.vag ?? []));
 const signals = countBy(allRules.flatMap((r) => r.sig ?? []));
@@ -96,13 +98,16 @@ const numKinds = countBy(allRules.flatMap((r) => (r.num ?? []).map((n) => n.k)))
 const unreps = countBy(allRules.map((r) => r.unrep ?? ""));
 
 const withIf = allRules.filter((r) => (r.if?.length ?? 0) > 0).length;
+const withOr = allRules.filter((r) => (r.or?.length ?? 0) > 0).length;
 const withEx = allRules.filter((r) => (r.ex?.length ?? 0) > 0).length;
+const withAlt = allRules.filter((r) => (r.alt?.length ?? 0) > 0).length;
 const withTime = allRules.filter((r) => (r.t?.length ?? 0) > 0).length;
 const allTimeVals = allRules.flatMap((r) => r.t ?? []);
 const isoTimeCount = allTimeVals.filter((t) => ISO_DATE_RE.test(t)).length;
 const nonIsoTimeCount = allTimeVals.length - isoTimeCount;
 const withNum = allRules.filter((r) => (r.num?.length ?? 0) > 0).length;
 const withPen = allRules.filter((r) => Boolean(r.pen)).length;
+const withSuborderPen = allRules.filter((r) => Array.isArray(r.pen)).length;
 const withOv = allRules.filter((r) => (r.ov?.length ?? 0) > 0).length;
 const totalOvLinks = allRules.reduce((acc, r) => acc + (r.ov?.length ?? 0), 0);
 const withProc = allRules.filter((r) => Boolean(r.proc)).length;
@@ -139,11 +144,13 @@ const out: Array<string> = [
   `Target gender   : ${genders.map(([k, v]) => `${k}=${v}`).join(", ")}`,
   `With bg (group) : ${withBg} (${pct(withBg, totalRules)})`,
   `With aux party  : ${withAux} (${pct(withAux, totalRules)})`,
-  `With if (cond)  : ${withIf} (${pct(withIf, totalRules)})`,
+  `With if (AND)   : ${withIf} (${pct(withIf, totalRules)})`,
+  `With or (OR)    : ${withOr} (${pct(withOr, totalRules)}) -> ruleml:Or`,
   `With ex (Naf)   : ${withEx} (${pct(withEx, totalRules)})`,
+  `With alt (enum) : ${withAlt} (${pct(withAlt, totalRules)})`,
   `With temporal   : ${withTime} (${pct(withTime, totalRules)}) [ISO xs:date=${isoTimeCount}, non-ISO recurring/situational=${nonIsoTimeCount}]`,
   `With numeric    : ${withNum} (${pct(withNum, totalRules)}) [${numKinds.map(([k, v]) => `${k}:${v}`).join(", ")}]`,
-  `With inline pen : ${withPen} (${pct(withPen, totalRules)}) -> generates ${withPen} PenaltyStatement + ReparationStatement pairs`,
+  `With inline pen : ${withPen} (${pct(withPen, totalRules)}) [${withSuborderPen} SuborderList] -> generates ${withPen} PenaltyStatement + ReparationStatement pairs`,
   `With override   : ${withOv} rules (${totalOvLinks} OverrideStatement links)`,
   `With procedure  : ${withProc} (${pct(withProc, totalRules)})`,
   "",

@@ -167,6 +167,7 @@ async function startOpencodeServer(
 const LlmNumericSchema = z.object({
   k: z.string().optional(),
   v: z.string().optional(),
+  op: z.string().optional(),
 });
 
 const LlmCompactRuleSchema = z.object({
@@ -181,11 +182,13 @@ const LlmCompactRuleSchema = z.object({
   top: z.string().nullish(),
   act: z.string().nullish(),
   if: z.array(z.unknown()).nullish(),
+  or: z.array(z.unknown()).nullish(),
   ex: z.array(z.unknown()).nullish(),
+  alt: z.array(z.unknown()).nullish(),
   t: z.array(z.unknown()).nullish(),
   num: z.array(z.unknown()).nullish(),
   proc: z.string().nullish(),
-  pen: z.string().nullish(),
+  pen: z.union([z.string(), z.array(z.unknown())]).nullish(),
   ov: z.array(z.unknown()).nullish(),
   vag: z.array(z.unknown()).nullish(),
   sig: z.array(z.unknown()).nullish(),
@@ -354,11 +357,29 @@ function parseCompactRules(text: string): Array<LrmlCompactRule> {
     const strength = normalizeStrength(e.str);
     const gender = normalizeGender(e.b);
 
-    const nums: Array<{ k: string; v: string }> = [];
+    const nums: Array<{
+      k: string;
+      v: string;
+      op?: "eq" | "lt" | "lte" | "gt" | "gte" | "range";
+    }> = [];
     for (const rawNum of e.num ?? []) {
       const pn = LlmNumericSchema.safeParse(rawNum);
       if (pn.success && pn.data.v?.trim()) {
-        nums.push({ k: pn.data.k?.trim() || "other", v: pn.data.v.trim() });
+        const opRaw = pn.data.op?.trim();
+        const op =
+          opRaw === "eq" ||
+          opRaw === "lt" ||
+          opRaw === "lte" ||
+          opRaw === "gt" ||
+          opRaw === "gte" ||
+          opRaw === "range"
+            ? opRaw
+            : undefined;
+        nums.push({
+          k: pn.data.k?.trim() || "other",
+          v: pn.data.v.trim(),
+          ...(op ? { op } : null),
+        });
       }
     }
 
@@ -393,9 +414,27 @@ function parseCompactRules(text: string): Array<LrmlCompactRule> {
     if (ifList.length > 0 && kind !== "N") {
       rule.if = ifList;
     }
+    const orGroups: Array<Array<string>> = [];
+    if (Array.isArray(e.or) && kind !== "N") {
+      for (const rawGroup of e.or) {
+        if (Array.isArray(rawGroup)) {
+          const g = parseStringList(rawGroup);
+          if (g.length > 0) {
+            orGroups.push(g);
+          }
+        }
+      }
+    }
+    if (orGroups.length > 0) {
+      rule.or = orGroups;
+    }
     const exList = parseStringList(e.ex);
     if (exList.length > 0 && kind !== "N") {
       rule.ex = exList;
+    }
+    const altList = parseStringList(e.alt);
+    if (altList.length > 0) {
+      rule.alt = altList;
     }
     const tList = parseStringList(e.t);
     if (tList.length > 0) {
@@ -407,8 +446,17 @@ function parseCompactRules(text: string): Array<LrmlCompactRule> {
     if (e.proc?.trim()) {
       rule.proc = e.proc.trim();
     }
-    if (kind === "P" && e.pen?.trim()) {
-      rule.pen = e.pen.trim();
+    if (kind === "P" && e.pen) {
+      if (Array.isArray(e.pen)) {
+        const steps = parseStringList(e.pen);
+        if (steps.length >= 2) {
+          rule.pen = steps;
+        } else if (steps.length === 1 && steps[0]) {
+          rule.pen = steps[0];
+        }
+      } else if (e.pen.trim()) {
+        rule.pen = e.pen.trim();
+      }
     }
     const ovList = parseStringList(e.ov);
     if (ovList.length > 0) {

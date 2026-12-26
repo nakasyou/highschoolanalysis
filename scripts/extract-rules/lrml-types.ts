@@ -1,7 +1,7 @@
 import type { KousokuSchoolRules } from "../../src/lib/scrapers/kousoku-org";
 
-export const LRML_PROFILE_ID = "lrml-sr/1.0";
-export const LRML_SR_NS = "https://highschoolanalysis.local/lrml-sr/1.0#";
+export const LRML_PROFILE_ID = "lrml-sr/1.1";
+export const LRML_SR_NS = "https://highschoolanalysis.local/lrml-sr/1.1#";
 export const LRML_NS = "http://docs.oasis-open.org/legalruleml/ns/v1.0/";
 export const RULEML_NS = "http://ruleml.org/spec";
 export const XSI_NS = "http://www.w3.org/2001/XMLSchema-instance";
@@ -17,6 +17,8 @@ export interface LrmlNumeric {
   k: string;
   /** 原文の数値表現 (例: "11月〜4月", "8時30分", "2km以上") */
   v: string;
+  /** 比較演算子・範囲 (省略可): eq | lt | lte | gt | gte | range */
+  op?: "eq" | "lt" | "lte" | "gt" | "gte" | "range";
 }
 
 /**
@@ -48,18 +50,22 @@ export interface LrmlCompactRule {
   top: string;
   /** 正規化された行為・状態・定義の要約 */
   act: string;
-  /** 適用条件 (ruleml:if の正のリテラル群) */
+  /** 適用条件 (ruleml:if の正の AND リテラル群) */
   if?: Array<string>;
+  /** 選言適用条件 (ruleml:if の ruleml:Or 群: 各サブ配列が A または B または ...) */
+  or?: Array<Array<string>>;
   /** 例外・但し書き (ruleml:if の ruleml:Naf リテラル群) */
   ex?: Array<string>;
+  /** 許可・指定の選択肢列挙 (例: ["短靴", "運動靴"], ["白", "黒", "紺"]) */
+  alt?: Array<string>;
   /** 時間的適用 (ISO YYYY-MM-DD は lrml:Times/TemporalCharacteristics、季節・時間帯等は ruleml:if sr:time) */
   t?: Array<string>;
   /** 数値基準 */
   num?: Array<LrmlNumeric>;
   /** 必要な手続き・届出・承認・検査 */
   proc?: string;
-  /** 違反時の制裁・指導措置 (自動的に PenaltyStatement + ReparationStatement を生成・紐付け) */
-  pen?: string;
+  /** 違反時の制裁・指導措置 (単一文字列 or 段階的制裁の順序配列 -> PenaltyStatement[+SuborderList] + ReparationStatement) */
+  pen?: string | Array<string>;
   /** 本ルールが優先して上書きするルール ID 配列 (OverrideStatement を生成) */
   ov?: Array<string>;
   /** 曖昧・裁量表現の原文抜粋 */
