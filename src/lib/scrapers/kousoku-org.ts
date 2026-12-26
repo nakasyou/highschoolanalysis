@@ -142,6 +142,8 @@ export function parseKousokuSitemap(xml: string): Array<KousokuSchoolEntry> {
 
 function cleanText(el: HTMLElement): string {
   return el.innerHTML
+    .replaceAll(/<style[\s\S]*?<\/style>/gi, "")
+    .replaceAll(/<script[\s\S]*?<\/script>/gi, "")
     .replaceAll(/<br\s*\/?>/gi, "\n")
     .replaceAll(/<[^>]+>/g, "")
     .replaceAll("&nbsp;", " ")
