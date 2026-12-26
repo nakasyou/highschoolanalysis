@@ -23,6 +23,14 @@ function buildNormalizedIndex(text: string): NormalizedIndex {
     if (/[\s\u3000]/.test(ch)) {
       continue;
     }
+    // macOS PDF 由来の NFD 結合濁点 (\u3099/\u309A) を直前文字と NFC 結合して正規化一致可能にする
+    const nextCh = text[i + 1] ?? "";
+    if (nextCh === "\u3099" || nextCh === "\u309A") {
+      chars.push(`${ch}${nextCh}`.normalize("NFC"));
+      origOffsets.push(i);
+      i += 1;
+      continue;
+    }
     chars.push(ch);
     origOffsets.push(i);
   }
@@ -30,7 +38,7 @@ function buildNormalizedIndex(text: string): NormalizedIndex {
 }
 
 function stripWhitespace(text: string): string {
-  return text.replaceAll(/[\s\u3000]+/g, "");
+  return text.normalize("NFC").replaceAll(/[\s\u3000]+/g, "");
 }
 
 function mergeIntervals(intervals: Array<[number, number]>): Array<[number, number]> {

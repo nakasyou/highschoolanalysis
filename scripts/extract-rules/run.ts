@@ -684,12 +684,15 @@ async function main() {
 
     const authHeader = `Basic ${btoa(`opencode:${password}`)}`;
     const semaphore = new Semaphore(cfg.concurrency);
+    const errorLogPath = `${cfg.out}.errors.jsonl`;
     let completed = 0;
+    let failed = 0;
+    let nextIdx = 0;
     let writeChain = Promise.resolve();
 
-    try {
-      const schoolTasks = pendingSchools.map(async (school) => {
-        const t0 = Date.now();
+    const processOneSchool = async (school: InputSchoolRecord): Promise<void> => {
+      const t0 = Date.now();
+      try {
         const chunks = buildSchoolChunks(school, cfg.maxChunkChars);
 
         const chunkResults = await Promise.all(
@@ -786,13 +789,44 @@ async function main() {
           completed += 1;
           const st = record.stats;
           process.stdout.write(
-            `[${completed}/${pendingSchools.length}] ${school.code} ${school.schoolName} | chunks=${st.chunkCount} rules=${st.totalRules} exact=${(st.exactQuoteRate * 100).toFixed(1)}% charCov=${(st.substantiveCharCoverage * 100).toFixed(1)}% lineCov=${(st.substantiveLineCoverage * 100).toFixed(1)}% rt=${st.roundTripOk ? "OK" : "FAIL"} unrep=${st.unrepCount} (${(st.durationMs / 1000).toFixed(1)}s)\n`,
+            `[${completed + failed}/${pendingSchools.length}] ${school.code} ${school.schoolName} | chunks=${st.chunkCount} rules=${st.totalRules} exact=${(st.exactQuoteRate * 100).toFixed(1)}% charCov=${(st.substantiveCharCoverage * 100).toFixed(1)}% lineCov=${(st.substantiveLineCoverage * 100).toFixed(1)}% rt=${st.roundTripOk ? "OK" : "FAIL"} unrep=${st.unrepCount} (${(st.durationMs / 1000).toFixed(1)}s)\n`,
           );
         });
         await writeChain;
-      });
+      } catch (error) {
+        const msg =
+          typeof error === "object" && error !== null && "message" in error
+            ? String(error.message)
+            : String(error);
+        writeChain = writeChain.then(async () => {
+          await appendFile(
+            errorLogPath,
+            `${JSON.stringify({ schoolCode: school.code, schoolName: school.schoolName, error: msg, at: new Date().toISOString() })}\n`,
+          );
+          failed += 1;
+          process.stderr.write(
+            `[${completed + failed}/${pendingSchools.length}] FAIL ${school.code} ${school.schoolName}: ${msg.slice(0, 180)}\n`,
+          );
+        });
+        await writeChain;
+      }
+    };
 
-      await Promise.all(schoolTasks);
+    try {
+      const workerCount = Math.min(pendingSchools.length, Math.max(4, cfg.concurrency));
+      const workers = Array.from({ length: workerCount }, async () => {
+        while (nextIdx < pendingSchools.length) {
+          const school = pendingSchools[nextIdx];
+          nextIdx += 1;
+          if (school) {
+            await processOneSchool(school);
+          }
+        }
+      });
+      await Promise.all(workers);
+      process.stdout.write(
+        `Extraction loop finished: ok=${completed}, failed=${failed} (out=${cfg.out})\n`,
+      );
     } finally {
       if (ownedProc) {
         ownedProc.kill("SIGTERM");
