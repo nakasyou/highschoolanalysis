@@ -454,7 +454,7 @@ async function loadDataset(): Promise<DatasetCache> {
           prefectureName: String(r.prefecture_name ?? ""),
           municipality: optStr(r.municipality),
           ownerType: String(r.owner_type ?? "public"),
-          genderType: String(r.gender_type ?? "coeducational"),
+          genderType: optStr(r.gender_type) ?? "unknown",
           minkouId: optNum(r.minkou_id),
           kousokuUrl: optStr(r.kousoku_url),
           minkouUrl: optStr(r.minkou_url),
@@ -627,9 +627,7 @@ export async function listSchools(
     items = items
       .map((s) => ({ school: s, score: scoreSchoolFields(s, preparedQuery) }))
       .filter((entry) => entry.score >= 0)
-      .sort(
-        (a, b) => a.score - b.score || a.school.name.localeCompare(b.school.name, "ja"),
-      )
+      .sort((a, b) => a.score - b.score || a.school.name.localeCompare(b.school.name, "ja"))
       .map((entry) => entry.school);
   }
 
@@ -700,9 +698,10 @@ export async function getSchoolByCode(code: string): Promise<SchoolWithAttribute
       address: parquetSchool.address || null,
       ownerType: parquetSchool.ownerType,
       genderType:
-        hydrated?.genderType && hydrated.genderType !== "unknown"
+        parquetSchool.genderType ||
+        (hydrated?.genderType && hydrated.genderType !== "unknown"
           ? hydrated.genderType
-          : (parquetSchool.genderType ?? "unknown"),
+          : "unknown"),
       minkouId: hydrated?.minkouId ?? parquetSchool.minkouId,
       kousokuUrl: hydrated?.kousokuUrl ?? null,
       minkouUrl: hydrated?.minkouUrl ?? parquetSchool.minkouUrl,

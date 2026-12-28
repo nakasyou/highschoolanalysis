@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parquetWriteBuffer } from "hyparquet-writer";
 import { resolvePrefectureName } from "../src/lib/prefectures";
+import { loadSchoolMetadataByCode } from "./build-schoolcode-parquet";
 import { mapV3ToAttributes, type JevRecord } from "./jev-classify/map-v3";
 
 const ATTRIBUTE_DEFINITIONS = [
@@ -287,26 +288,29 @@ export async function buildDatasetParquet(): Promise<void> {
   let nextScoreId = 1;
   let nextClusterId = 1;
 
+  const metadataByCode = await loadSchoolMetadataByCode();
+
   for (const { code, date, rec } of records) {
     const schoolId = nextSchoolId++;
     const sourceId = nextSourceId++;
     const pref = rec.prefecture || "unknown";
     const prefName = resolvePrefectureName(pref) || pref;
     const url = rec.url || `https://www.kousoku.org/${pref}/${code.toLowerCase()}/`;
+    const meta = metadataByCode.get(code.toUpperCase());
 
     schoolsRows.push({
       id: schoolId,
       school_code: code,
       name: rec.schoolName,
-      kana: "",
+      kana: meta?.kana ?? "",
       prefecture: pref,
       prefecture_name: prefName,
-      municipality: "",
-      owner_type: "public",
-      gender_type: "coed",
-      minkou_id: null,
+      municipality: meta?.municipality ?? "",
+      owner_type: meta?.ownerType ?? "public",
+      gender_type: meta?.genderType ?? "unknown",
+      minkou_id: meta?.minkouId ?? null,
       kousoku_url: url,
-      minkou_url: "",
+      minkou_url: meta?.minkouUrl ?? "",
       created_at: date,
       updated_at: date,
     });
@@ -364,9 +368,7 @@ export async function buildDatasetParquet(): Promise<void> {
       }
     }
     if (subScores.length > 0) {
-      const avg = Number(
-        (subScores.reduce((sum, v) => sum + v, 0) / subScores.length).toFixed(2),
-      );
+      const avg = Number((subScores.reduce((sum, v) => sum + v, 0) / subScores.length).toFixed(2));
       scoreRows.push({
         id: nextScoreId++,
         school_id: schoolId,
