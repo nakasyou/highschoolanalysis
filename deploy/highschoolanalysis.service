@@ -1,0 +1,18 @@
+[Unit]
+Description=highschoolanalysis (workerd / Miniflare)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/nakasyou/apps/highschoolanalysis/current
+ExecStart=/usr/bin/node /home/nakasyou/apps/highschoolanalysis/current/scripts/serve-workerd.mjs
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8788
+Environment=DATA_DIR=/home/nakasyou/apps/highschoolanalysis/shared/data
+EnvironmentFile=-/home/nakasyou/apps/highschoolanalysis/shared/.env
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

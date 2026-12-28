@@ -1,0 +1,56 @@
+name: Deploy to unko
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-unko
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Configure SSH
+        env:
+          UNKO_SSH_KEY: ${{ secrets.UNKO_SSH_KEY }}
+          UNKO_HOST: ${{ secrets.UNKO_HOST }}
+          UNKO_SSH_PORT: ${{ secrets.UNKO_SSH_PORT }}
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$UNKO_SSH_KEY" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
+          SSH_PORT="${UNKO_SSH_PORT:-22}"
+          ssh-keyscan -p "$SSH_PORT" -H "$UNKO_HOST" >> "$HOME/.ssh/known_hosts"
+          {
+            echo "Host $UNKO_HOST"
+            echo "  IdentityFile $HOME/.ssh/id_deploy"
+            echo "  IdentitiesOnly yes"
+          } >> "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/config"
+
+      - name: Deploy to unko
+        env:
+          TARGET: ${{ secrets.UNKO_USER }}@${{ secrets.UNKO_HOST }}
+          SSH_PORT: ${{ secrets.UNKO_SSH_PORT }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: ./deploy/deploy-unko.sh
