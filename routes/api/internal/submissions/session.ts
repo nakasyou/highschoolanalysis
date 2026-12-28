@@ -16,10 +16,15 @@ export const POST = defineHandler(async (c) => {
     return c.json({ ok: false, error: "学校名を入力してください", field: "schoolName" }, 400);
   }
 
+  const remoteIp =
+    c.req.header("CF-Connecting-IP") ??
+    c.req.header("X-Real-IP") ??
+    c.req.header("X-Forwarded-For")?.split(",")[0]?.trim();
+
   const verify = await verifyTurnstileToken({
     token: turnstileToken,
     secretKey: env.TURNSTILE_SECRET_KEY,
-    remoteIp: c.req.header("CF-Connecting-IP") ?? c.req.header("X-Forwarded-For"),
+    remoteIp,
   });
   if (!verify.success) {
     return c.json(

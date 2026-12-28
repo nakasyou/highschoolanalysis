@@ -18,12 +18,14 @@ const env = {
   STORAGE: { type: "r2", name: "highschoolanalysis" },
   ASSETS: { type: "assets" },
 };
-for (const key of [
-  "VITE_TURNSTILE_SITE_KEY",
-  "TURNSTILE_SECRET_KEY",
-  "MINKOU_SESSION_COOKIE",
-]) {
-  if (process.env[key]) env[key] = { type: "text", value: process.env[key] };
+const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || process.env.VITE_TURNSTILE_SITE_KEY;
+if (turnstileSiteKey) {
+  env.TURNSTILE_SITE_KEY = { type: "text", value: turnstileSiteKey };
+}
+for (const key of ["TURNSTILE_SECRET_KEY", "MINKOU_SESSION_COOKIE"]) {
+  if (process.env[key]) {
+    env[key] = { type: "text", value: process.env[key] };
+  }
 }
 
 const mf = new Miniflare({
@@ -53,7 +55,8 @@ async function migrate(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY)").run();
   const dir = "db/migrations";
   for (const file of (await readdir(dir)).filter((name) => name.endsWith(".sql")).sort()) {
-    if (await db.prepare("SELECT name FROM _migrations WHERE name = ?").bind(file).first()) continue;
+    if (await db.prepare("SELECT name FROM _migrations WHERE name = ?").bind(file).first())
+      continue;
     const sql = await readFile(resolve(dir, file), "utf8");
     const statements = sql
       .split("--> statement-breakpoint")

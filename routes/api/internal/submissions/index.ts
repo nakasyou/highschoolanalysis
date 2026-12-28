@@ -146,10 +146,15 @@ export const POST = defineHandler(async (c) => {
     );
   }
   if (!verified) {
+    const remoteIp =
+      c.req.header("CF-Connecting-IP") ??
+      c.req.header("X-Real-IP") ??
+      c.req.header("X-Forwarded-For")?.split(",")[0]?.trim();
+
     const verify = await verifyTurnstileToken({
       token: turnstileToken,
       secretKey: env.TURNSTILE_SECRET_KEY,
-      remoteIp: c.req.header("CF-Connecting-IP") ?? c.req.header("X-Forwarded-For"),
+      remoteIp,
     });
     if (!verify.success) {
       return c.json(

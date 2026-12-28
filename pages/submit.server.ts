@@ -26,7 +26,7 @@ export const loader = defineHandler(async (c) => {
   ]);
 
   return {
-    turnstileSiteKey: env.VITE_TURNSTILE_SITE_KEY,
+    turnstileSiteKey: env.TURNSTILE_SITE_KEY,
     recentSubmissions,
     initialSchoolName: parquetSchool?.name ?? "",
   };

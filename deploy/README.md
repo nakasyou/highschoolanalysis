@@ -15,7 +15,7 @@
    ```bash
    mkdir -p ~/apps/highschoolanalysis/shared/data
    cat <<'EOF' > ~/apps/highschoolanalysis/shared/.env
-   VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+   TURNSTILE_SITE_KEY=1x00000000000000000000AA
    TURNSTILE_SECRET_KEY=
    MINKOU_SESSION_COOKIE=
    EOF
@@ -45,9 +45,9 @@ By default `TARGET=unko`. Override with `TARGET=user@host` and optional `SSH_POR
 
 Configure the following repository secrets in GitHub for [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml):
 
-| Secret | Required | Description |
-| --- | --- | --- |
-| `UNKO_SSH_KEY` | Yes | Private SSH key authorized for `nakasyou` on `unko` |
-| `UNKO_HOST` | Yes | Hostname or IP of `unko` |
-| `UNKO_USER` | Yes | SSH username (e.g. `nakasyou`) |
-| `UNKO_SSH_PORT` | No | SSH port (defaults to `22`) |
+| Secret          | Required | Description                                         |
+| --------------- | -------- | --------------------------------------------------- |
+| `UNKO_SSH_KEY`  | Yes      | Private SSH key authorized for `nakasyou` on `unko` |
+| `UNKO_HOST`     | Yes      | Hostname or IP of `unko`                            |
+| `UNKO_USER`     | Yes      | SSH username (e.g. `nakasyou`)                      |
+| `UNKO_SSH_PORT` | No       | SSH port (defaults to `22`)                         |
