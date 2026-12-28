@@ -1,5 +1,5 @@
 import { Link } from "@void/react";
-import { ArrowLeft, Columns3, ExternalLink } from "lucide-react";
+import { ArrowLeft, Columns3, ExternalLink, FileQuestion, Pencil, Upload } from "lucide-react";
 import { useMemo } from "react";
 import { AttributeValue } from "../../src/components/AttributeValue";
 import { buttonClassName } from "../../src/components/ui/Button";
@@ -10,12 +10,17 @@ const OWNER_LABELS: Record<string, string> = {
   public: "公立",
   national: "国立",
   private: "私立",
+  unknown: "不明",
 };
 
 const GENDER_LABELS: Record<string, string> = {
+  coed: "共学",
   coeducational: "共学",
+  boys: "男子校",
   male: "男子校",
+  girls: "女子校",
   female: "女子校",
+  unknown: "不明",
 };
 
 export default function SchoolDetailPage({ school, attributes }: Props) {
@@ -37,6 +42,15 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
     }
     return groups;
   }, [attributes]);
+
+  const hasRuleData = useMemo(
+    () =>
+      attributes.some((def) => {
+        const attr = school?.attributes[def.key];
+        return attr != null && attr.normalizedValue !== "unspecified";
+      }),
+    [attributes, school],
+  );
 
   if (!school) {
     return (
@@ -65,43 +79,97 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
           <p className="page-meta">
             {school.prefectureName}
             {school.municipality ? ` ${school.municipality}` : ""} ·{" "}
-            {OWNER_LABELS[school.ownerType] ?? school.ownerType} ·{" "}
-            {GENDER_LABELS[school.genderType] ?? school.genderType}
+            {OWNER_LABELS[school.ownerType] ?? school.ownerType}
+            {school.genderType && school.genderType !== "unknown"
+              ? ` · ${GENDER_LABELS[school.genderType] ?? school.genderType}`
+              : ""}
           </p>
         </div>
 
-        <Link
-          href="/compare"
-          data={{ codes: school.schoolCode }}
-          className={buttonClassName({ variant: "primary" })}
-          prefetch
-        >
-          <Columns3 size={15} strokeWidth={1.8} aria-hidden="true" />
-          他校と比較する
-        </Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <Link
+            href="/submit"
+            data={{ code: school.schoolCode }}
+            className={buttonClassName({ variant: "outline" })}
+            prefetch
+          >
+            <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
+            内容を訂正
+          </Link>
+          <Link
+            href="/compare"
+            data={{ codes: school.schoolCode }}
+            className={buttonClassName({ variant: "primary" })}
+            prefetch
+          >
+            <Columns3 size={15} strokeWidth={1.8} aria-hidden="true" />
+            他校と比較する
+          </Link>
+        </div>
       </div>
 
       <div className="detail-grid">
         <div>
-          {grouped.map((group) => (
-            <section key={group.category} className="detail-section">
-              <h2 className="detail-section-title">{group.categoryLabel}</h2>
-              <div className="table-wrap">
-                <table className="data-table">
-                  <tbody>
-                    {group.items.map((def) => (
-                      <tr key={def.key}>
-                        <td style={{ width: 200, fontWeight: 500 }}>{def.label}</td>
-                        <td>
-                          <AttributeValue attribute={school.attributes[def.key]} showSummary />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          {hasRuleData ? (
+            grouped.map((group) => (
+              <section key={group.category} className="detail-section">
+                <h2 className="detail-section-title">{group.categoryLabel}</h2>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <tbody>
+                      {group.items.map((def) => (
+                        <tr key={def.key}>
+                          <td style={{ width: 200, fontWeight: 500 }}>{def.label}</td>
+                          <td>
+                            <AttributeValue attribute={school.attributes[def.key]} showSummary />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ))
+          ) : (
+            <div
+              className="empty-inline"
+              style={{
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius-lg, 10px)",
+                background: "var(--surface)",
+                padding: "40px 24px",
+                display: "grid",
+                gap: 12,
+                justifyItems: "center",
+              }}
+            >
+              <FileQuestion
+                size={28}
+                strokeWidth={1.6}
+                style={{ color: "var(--text-muted)" }}
+                aria-hidden="true"
+              />
+              <div style={{ display: "grid", gap: 4 }}>
+                <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--text)" }}>
+                  校則データがありません
+                </p>
+                <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
+                  この学校の校則はまだ登録されていません。生徒手帳や校則の資料をお持ちでしたら、ぜひ投稿にご協力ください。
+                </p>
               </div>
-            </section>
-          ))}
+              <div style={{ marginTop: 4 }}>
+                <Link
+                  href="/submit"
+                  data={{ code: school.schoolCode }}
+                  className={buttonClassName({ variant: "primary" })}
+                  prefetch
+                >
+                  <Upload size={15} strokeWidth={1.8} aria-hidden="true" />
+                  校則資料を投稿する
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
 
         <aside className="detail-side">
@@ -120,14 +188,32 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
                 <dd>{school.municipality}</dd>
               </div>
             )}
+            {school.address && (
+              <div className="kv-row kv-row-stack">
+                <dt>所在地</dt>
+                <dd>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(school.address)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="citation-link citation-link-wrap"
+                  >
+                    <span>{school.address}</span>
+                    <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
+                  </a>
+                </dd>
+              </div>
+            )}
             <div className="kv-row">
               <dt>設置区分</dt>
               <dd>{OWNER_LABELS[school.ownerType] ?? school.ownerType}</dd>
             </div>
-            <div className="kv-row">
-              <dt>共学区分</dt>
-              <dd>{GENDER_LABELS[school.genderType] ?? school.genderType}</dd>
-            </div>
+            {school.genderType && school.genderType !== "unknown" && (
+              <div className="kv-row">
+                <dt>共学区分</dt>
+                <dd>{GENDER_LABELS[school.genderType] ?? school.genderType}</dd>
+              </div>
+            )}
           </dl>
 
           <hr className="divider" />
@@ -165,6 +251,26 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
                 <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
               </a>
             )}
+            {school.minkouUrl && !school.citations.some((c) => c.sourceType === "minkou_review") && (
+              <a
+                href={school.minkouUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="citation-link"
+              >
+                みんなの高校情報 (minkou.jp)
+                <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href="https://www.mext.go.jp/b_menu/toukei/mext_01087.html"
+              target="_blank"
+              rel="noreferrer"
+              className="citation-link"
+            >
+              文部科学省 学校コード (mext.go.jp)
+              <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
+            </a>
           </div>
         </aside>
       </div>

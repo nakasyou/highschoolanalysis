@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { useTheme } from "../lib/theme";
 
 declare global {
   interface Window {
@@ -30,7 +29,6 @@ const SCRIPT_ID = "cf-turnstile-script";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 export function TurnstileWidget({ siteKey, resetSignal = 0, onTokenChange }: TurnstileWidgetProps) {
-  const theme = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
   const callbackRef = useRef(onTokenChange);
@@ -52,7 +50,7 @@ export function TurnstileWidget({ siteKey, resetSignal = 0, onTokenChange }: Tur
       }
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        theme,
+        theme: "light",
         callback: (token) => callbackRef.current(token),
         "expired-callback": () => callbackRef.current(""),
         "error-callback": () => callbackRef.current(""),
@@ -89,7 +87,7 @@ export function TurnstileWidget({ siteKey, resetSignal = 0, onTokenChange }: Tur
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, theme]);
+  }, [siteKey]);
 
   useEffect(() => {
     if (resetSignal > 0 && widgetIdRef.current && window.turnstile) {

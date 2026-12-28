@@ -3,6 +3,7 @@ import { Columns3, ExternalLink, RotateCcw, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { routeUrl } from "void/routes";
 import { AttributeValue } from "../src/components/AttributeValue";
+import { ScoreCharts } from "../src/components/ScoreCharts";
 import { Button } from "../src/components/ui/Button";
 import { Checkbox } from "../src/components/ui/Checkbox";
 import { Select } from "../src/components/ui/Select";
@@ -19,7 +20,13 @@ const SUMMARY_COLUMNS = [
 
 const MAX_COMPARE = 6;
 
-export default function HomePage({ schools, attributes, prefectures, initialFilter }: Props) {
+export default function HomePage({
+  schools,
+  attributes,
+  prefectures,
+  initialRankings,
+  initialFilter,
+}: Props) {
   const router = useRouter();
   const [query, setQuery] = useState(initialFilter.q);
   const [prefecture, setPrefecture] = useState(initialFilter.prefecture);
@@ -119,9 +126,22 @@ export default function HomePage({ schools, attributes, prefectures, initialFilt
 
   return (
     <>
+      <section className="hero-section">
+        <h1 className="hero-title">
+          Independent
+          <br />
+          analysis of Schools
+        </h1>
+        <p className="hero-subtitle">
+          Understand the school landscape to choose the best school and prefecture for your use case
+        </p>
+      </section>
+
+      <ScoreCharts initialRankings={initialRankings} />
+
       <div className="page-head">
         <div>
-          <h1 className="page-title">高校の校則一覧</h1>
+          <h2 className="page-title">高校の校則一覧</h2>
           <p className="page-meta">
             {filteredSchools.length}校
             {selectedCodes.length > 0 ? ` · ${selectedCodes.length}校を選択中` : ""}
@@ -186,13 +206,19 @@ export default function HomePage({ schools, attributes, prefectures, initialFilt
                 <th key={col.key}>{col.label}</th>
               ))}
               <th style={{ width: 76 }}>引用元</th>
+              <th style={{ width: 72 }}>詳細</th>
             </tr>
           </thead>
           <tbody>
             {filteredSchools.length === 0 ? (
               <tr>
-                <td colSpan={SUMMARY_COLUMNS.length + 3} className="empty-inline">
-                  条件に一致する学校がありません。
+                <td colSpan={SUMMARY_COLUMNS.length + 4} className="empty-inline">
+                  <div>条件に一致する学校がありません。</div>
+                  <div style={{ marginTop: 10 }}>
+                    <Link href="/submit" className="ui-btn ui-btn-primary ui-btn-sm" prefetch>
+                      校則を投稿する
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -248,6 +274,11 @@ export default function HomePage({ schools, attributes, prefectures, initialFilt
                       ) : (
                         <span className="page-meta">—</span>
                       )}
+                    </td>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <Link href={detailHref} className="ui-btn ui-btn-outline ui-btn-sm" prefetch>
+                        詳細
+                      </Link>
                     </td>
                   </tr>
                 );

@@ -1,57 +1,68 @@
 import { Link, useNavigation } from "@void/react";
-import { Columns3, List, Upload } from "lucide-react";
+import { Search } from "lucide-react";
+import { useState } from "react";
+import { SearchDialog } from "./SearchDialog";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
 export function Header() {
   const nav = useNavigation();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <header className="site-header">
       <div className="nav-progress" data-loading={nav.state !== "idle"} aria-hidden="true" />
       <div className="site-header-inner">
         <div className="header-left">
-          <Link href="/" className="brand-lockup" prefetch>
+          <Link href="/" className="brand-pill" prefetch>
             <svg
-              width="20"
-              height="20"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
               aria-hidden="true"
+              className="brand-pill-icon"
             >
-              <rect x="3" y="4" width="18" height="16" rx="2.5" />
-              <line x1="12" y1="4" x2="12" y2="20" />
-              <line x1="6.5" y1="9" x2="9.5" y2="9" />
-              <line x1="6.5" y1="13" x2="9.5" y2="13" />
-              <line x1="14.5" y1="9" x2="17.5" y2="9" />
-              <line x1="14.5" y1="13" x2="17.5" y2="13" />
+              <rect x="3" y="4" width="7" height="4" rx="1" fill="currentColor" />
+              <rect x="12" y="4" width="9" height="4" rx="1" fill="currentColor" opacity="0.7" />
+              <rect x="3" y="10" width="11" height="4" rx="1" fill="currentColor" />
+              <rect x="16" y="10" width="5" height="4" rx="1" fill="currentColor" opacity="0.7" />
+              <rect x="3" y="16" width="8" height="4" rx="1" fill="currentColor" />
+              <rect x="13" y="16" width="8" height="4" rx="1" fill="currentColor" opacity="0.7" />
             </svg>
-            <span>校則比較</span>
+            <span className="brand-pill-text">High School Analysis</span>
           </Link>
-
-          <nav className="site-nav" aria-label="メインナビゲーション">
-            <Link href="/" className="nav-link" prefetch>
-              <List size={15} strokeWidth={1.8} className="nav-link-icon" aria-hidden="true" />
-              一覧
-            </Link>
-            <Link href="/compare" className="nav-link" prefetch>
-              <Columns3 size={15} strokeWidth={1.8} className="nav-link-icon" aria-hidden="true" />
-              比較
-            </Link>
-            <Link href="/submit" className="nav-link" prefetch>
-              <Upload size={15} strokeWidth={1.8} className="nav-link-icon" aria-hidden="true" />
-              投稿
-            </Link>
-          </nav>
         </div>
 
+        <nav className="nav-pill" aria-label="メインナビゲーション">
+          <Link href="/" className="nav-pill-link" prefetch>
+            学校一覧
+          </Link>
+          <Link href="/compare" className="nav-pill-link" prefetch>
+            比較
+          </Link>
+        </nav>
+
         <div className="header-right">
+          <button
+            type="button"
+            className="header-search-btn"
+            onClick={() => setSearchOpen(true)}
+            aria-label="学校を検索"
+          >
+            <Search size={15} strokeWidth={2} aria-hidden="true" />
+            <span className="header-search-label">検索</span>
+            <kbd className="header-search-kbd">⌘K</kbd>
+          </button>
+
+          <Link href="/submit" className="header-publish-btn" prefetch>
+            校則を投稿
+          </Link>
+
           <ThemeToggle />
         </div>
       </div>
+
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
 }

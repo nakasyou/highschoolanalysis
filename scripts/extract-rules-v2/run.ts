@@ -371,6 +371,7 @@ async function callOpenAiCompat(params: {
         },
         body: JSON.stringify({
           model: params.modelID,
+          max_tokens: 32_768,
           messages: [
             { role: "system", content: params.systemPrompt },
             { role: "user", content: params.userPrompt },

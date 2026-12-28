@@ -7,8 +7,9 @@ import {
   schoolScores,
   schools,
 } from "@schema";
-import { and, asc, db, desc, eq, gte, inArray, like, lte, or } from "void/db";
+import { and, asc, db, desc, eq, gte, inArray, like, lte, or, sql } from "void/db";
 import { storage } from "void/storage";
+import { findSchoolInParquet } from "./schoolcode-parquet";
 
 export interface AttributeDefinitionRow {
   key: string;
@@ -71,6 +72,7 @@ export interface SchoolWithAttributes {
   prefecture: string;
   prefectureName: string;
   municipality: string | null;
+  address?: string | null;
   ownerType: string;
   genderType: string;
   minkouId: number | null;
@@ -183,34 +185,66 @@ export async function listPrefectureSummary(): Promise<
   return [...map.values()];
 }
 
+function chunkArray<T>(items: Array<T>, size: number): Array<Array<T>> {
+  const chunks: Array<Array<T>> = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
 async function hydrateSchools(
   schoolRows: Array<typeof schools.$inferSelect>,
 ): Promise<Array<SchoolWithAttributes>> {
   if (schoolRows.length === 0) {
     return [];
   }
-  const schoolIds = schoolRows.map((s) => s.id);
+  const idChunks = chunkArray(
+    schoolRows.map((s) => s.id),
+    80,
+  );
 
-  const [attrRows, sourceRows, scoreRows, clusterRows] = await Promise.all([
-    db.select().from(schoolAttributes).where(inArray(schoolAttributes.schoolId, schoolIds)),
-    db
-      .select({
-        id: ruleSources.id,
-        schoolId: ruleSources.schoolId,
-        sourceType: ruleSources.sourceType,
-        sourceUrl: ruleSources.sourceUrl,
-        title: ruleSources.title,
-        publishedAt: ruleSources.publishedAt,
-        modifiedAt: ruleSources.modifiedAt,
-        fetchedAt: ruleSources.fetchedAt,
-        textLength: ruleSources.textLength,
-      })
-      .from(ruleSources)
-      .where(inArray(ruleSources.schoolId, schoolIds))
-      .orderBy(desc(ruleSources.fetchedAt)),
-    db.select().from(schoolScores).where(inArray(schoolScores.schoolId, schoolIds)),
-    db.select().from(schoolClusters).where(inArray(schoolClusters.schoolId, schoolIds)),
+  const [attrChunks, sourceChunks, scoreChunks, clusterChunks] = await Promise.all([
+    Promise.all(
+      idChunks.map((ids) =>
+        db.select().from(schoolAttributes).where(inArray(schoolAttributes.schoolId, ids)),
+      ),
+    ),
+    Promise.all(
+      idChunks.map((ids) =>
+        db
+          .select({
+            id: ruleSources.id,
+            schoolId: ruleSources.schoolId,
+            sourceType: ruleSources.sourceType,
+            sourceUrl: ruleSources.sourceUrl,
+            title: ruleSources.title,
+            publishedAt: ruleSources.publishedAt,
+            modifiedAt: ruleSources.modifiedAt,
+            fetchedAt: ruleSources.fetchedAt,
+            textLength: ruleSources.textLength,
+          })
+          .from(ruleSources)
+          .where(inArray(ruleSources.schoolId, ids))
+          .orderBy(desc(ruleSources.fetchedAt)),
+      ),
+    ),
+    Promise.all(
+      idChunks.map((ids) =>
+        db.select().from(schoolScores).where(inArray(schoolScores.schoolId, ids)),
+      ),
+    ),
+    Promise.all(
+      idChunks.map((ids) =>
+        db.select().from(schoolClusters).where(inArray(schoolClusters.schoolId, ids)),
+      ),
+    ),
   ]);
+
+  const attrRows = attrChunks.flat();
+  const sourceRows = sourceChunks.flat();
+  const scoreRows = scoreChunks.flat();
+  const clusterRows = clusterChunks.flat();
 
   const sourceById = new Map(sourceRows.map((src) => [src.id, src]));
   const sourcesBySchool = new Map<number, Array<CitationSource>>();
@@ -391,11 +425,39 @@ export async function getSchoolByCode(code: string): Promise<SchoolWithAttribute
   if (!normalized) {
     return null;
   }
-  const rows = await db.select().from(schools).where(eq(schools.schoolCode, normalized)).limit(1);
-  if (rows.length === 0) {
-    return null;
+
+  const [parquetSchool, rows] = await Promise.all([
+    findSchoolInParquet(normalized),
+    db.select().from(schools).where(eq(schools.schoolCode, normalized)).limit(1),
+  ]);
+
+  const [hydrated] = rows.length > 0 ? await hydrateSchools(rows) : [];
+
+  if (parquetSchool) {
+    return {
+      id: hydrated?.id ?? 0,
+      schoolCode: parquetSchool.schoolCode,
+      name: parquetSchool.name,
+      kana: hydrated?.kana ?? parquetSchool.kana,
+      prefecture: parquetSchool.prefecture,
+      prefectureName: parquetSchool.prefectureName,
+      municipality: hydrated?.municipality ?? parquetSchool.municipality,
+      address: parquetSchool.address || null,
+      ownerType: parquetSchool.ownerType,
+      genderType:
+        hydrated?.genderType && hydrated.genderType !== "unknown"
+          ? hydrated.genderType
+          : (parquetSchool.genderType ?? "unknown"),
+      minkouId: hydrated?.minkouId ?? parquetSchool.minkouId,
+      kousokuUrl: hydrated?.kousokuUrl ?? null,
+      minkouUrl: hydrated?.minkouUrl ?? parquetSchool.minkouUrl,
+      attributes: hydrated?.attributes ?? {},
+      citations: hydrated?.citations ?? [],
+      scores: hydrated?.scores ?? [],
+      clusters: hydrated?.clusters ?? [],
+    };
   }
-  const [hydrated] = await hydrateSchools(rows);
+
   return hydrated ?? null;
 }
 
@@ -508,4 +570,138 @@ export async function getSchoolSourcesWithText(code: string): Promise<{
     schoolName: school.name,
     sources: results,
   };
+}
+
+export interface ScoreRankingItem {
+  schoolCode: string;
+  name: string;
+  prefectureName: string;
+  value: number;
+}
+
+export interface ScoreRankingPage {
+  metric: string;
+  total: number;
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+  items: Array<ScoreRankingItem>;
+}
+
+export async function listScoreRanking(params: {
+  metric: string;
+  q?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<ScoreRankingPage> {
+  const limit = Math.min(Math.max(params.limit ?? 50, 1), 200);
+  const offset = Math.max(params.offset ?? 0, 0);
+
+  const conditions = [eq(schoolScores.metric, params.metric)];
+  const trimmedQ = params.q?.trim();
+  if (trimmedQ) {
+    const pattern = `%${trimmedQ}%`;
+    const searchCond = or(
+      like(schools.name, pattern),
+      like(schools.kana, pattern),
+      like(schools.schoolCode, pattern),
+      like(schools.prefectureName, pattern),
+      like(schools.municipality, pattern),
+    );
+    if (searchCond) {
+      conditions.push(searchCond);
+    }
+  }
+  const whereClause = and(...conditions);
+
+  const [countRows, rows] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(schoolScores)
+      .innerJoin(schools, eq(schoolScores.schoolId, schools.id))
+      .where(whereClause),
+    db
+      .select({
+        schoolCode: schools.schoolCode,
+        name: schools.name,
+        prefectureName: schools.prefectureName,
+        value: schoolScores.value,
+      })
+      .from(schoolScores)
+      .innerJoin(schools, eq(schoolScores.schoolId, schools.id))
+      .where(whereClause)
+      .orderBy(desc(schoolScores.value), asc(schools.name))
+      .limit(limit)
+      .offset(offset),
+  ]);
+
+  const total = Number(countRows[0]?.count ?? 0);
+  return {
+    metric: params.metric,
+    total,
+    offset,
+    limit,
+    hasMore: offset + rows.length < total,
+    items: rows,
+  };
+}
+
+export interface ScoreSuggestionItem {
+  schoolCode: string;
+  name: string;
+  prefectureName: string;
+  value: number;
+  rank: number;
+}
+
+export async function searchScoreRanking(params: {
+  metric: string;
+  q: string;
+  limit?: number;
+}): Promise<Array<ScoreSuggestionItem>> {
+  const trimmedQ = params.q.trim();
+  if (!trimmedQ) {
+    return [];
+  }
+  const limit = Math.min(Math.max(params.limit ?? 8, 1), 20);
+  const pattern = `%${trimmedQ}%`;
+
+  const rows = await db.all<{
+    schoolCode: string;
+    name: string;
+    prefectureName: string;
+    value: number;
+    rank: number;
+  }>(sql`
+    WITH ranked AS (
+      SELECT
+        ${schools.schoolCode} AS schoolCode,
+        ${schools.name} AS name,
+        ${schools.kana} AS kana,
+        ${schools.prefectureName} AS prefectureName,
+        ${schools.municipality} AS municipality,
+        ${schoolScores.value} AS value,
+        ROW_NUMBER() OVER (ORDER BY ${schoolScores.value} DESC, ${schools.name} ASC) - 1 AS rank
+      FROM ${schoolScores}
+      INNER JOIN ${schools} ON ${schoolScores.schoolId} = ${schools.id}
+      WHERE ${schoolScores.metric} = ${params.metric}
+    )
+    SELECT schoolCode, name, prefectureName, value, rank
+    FROM ranked
+    WHERE name LIKE ${pattern}
+       OR kana LIKE ${pattern}
+       OR schoolCode LIKE ${pattern}
+       OR prefectureName LIKE ${pattern}
+       OR municipality LIKE ${pattern}
+    ORDER BY rank ASC
+    LIMIT ${limit}
+  `);
+
+  return rows.map((r) => ({
+    schoolCode: String(r.schoolCode),
+    name: String(r.name),
+    prefectureName: String(r.prefectureName),
+    value: Number(r.value),
+    rank: Number(r.rank),
+  }));
 }

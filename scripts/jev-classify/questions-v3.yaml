@@ -1,0 +1,927 @@
+# Jev v3 質問セット（全ドメイン整理版）
+# 方針:
+# - 排他的な方針は choice（全選択肢を簡潔な日本語に統一・必ず not_mentioned を含む）
+# - 複数同時成立しうる個別事実・禁止事項は独立した noul
+# - 各ドメイン内を観点別コメントで整理
+version: "jev-questions/3.0"
+domains:
+  uniform:
+    # policy
+    uniform_policy:
+      type: choice
+      instructions: "[服装] 制服の着用方針"
+      criteria:
+        designated_required: "学校指定制服の着用義務"
+        events_only: "式典時のみ制服義務"
+        free_dress: "私服・標準服で自由"
+        not_mentioned: "校則に記載なし"
+    irregular_attire_form_available:
+      type: choice
+      instructions: "[服装] 異装届・制服の例外着用許可制度があるか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    gender_choice_policy:
+      type: choice
+      instructions: "[服装] スラックス・スカート等の性別選択方針"
+      criteria:
+        gender_free_choice: "性別不問でタイプA/B・スラックス/スカートを選択可"
+        female_only_optional: "女子の変更(スラックス着用等)を認めるが男子は不可"
+        male_only_optional: "男子の変更(スカート着用等)を認めるが女子は不可"
+        minority_choice: "少数派の変更を認めるが多数派は不可"
+        strict_binary: "男女別に指定アイテムを強制"
+        not_mentioned: "校則に記載なし"
+    # items
+    skirt_length_standard:
+      type: choice
+      instructions: "[服装] スカート丈の基準規定"
+      criteria:
+        knee_or_below: "膝丈・膝下などの基準指定"
+        cm_specified: "cm等の数値基準を指定"
+        not_mentioned: "校則に記載なし"
+    skirt_alteration_prohibited:
+      type: choice
+      instructions: "[服装] スカートの折り曲げ・丈詰め・加工を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    socks_color_restricted:
+      type: choice
+      instructions: "[服装] 靴下・ストッキング・タイツの色・柄・無地を指定しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    socks_length_or_style_restricted:
+      type: choice
+      instructions: "[服装] 靴下の丈・ルーズソックス禁止等の形状を指定しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    indoor_shoes_designated:
+      type: choice
+      instructions: "[服装] 学校指定の上履き・体育館履きの着用義務があるか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    outdoor_shoes_policy:
+      type: choice
+      instructions: "[服装] 通学靴（外履き）の規定"
+      criteria:
+        designated_required: "学校指定靴の着用義務"
+        color_or_type_restricted: "色・種類（ローファー・運動靴等）の指定あり"
+        free: "自由・制限なし"
+        not_mentioned: "校則に記載なし"
+    outerwear_policy:
+      type: choice
+      instructions: "[服装] 防寒着・セーター・カーディガンの規定"
+      criteria:
+        designated_only: "学校指定の防寒着・ニットのみ可"
+        color_or_type_restricted: "色・無地・形状の制限あり"
+        permitted_freely: "市販品含め着用許可"
+        prohibited: "防寒着・カーディガン等の着用禁止"
+        not_mentioned: "校則に記載なし"
+    underwear_color_specified:
+      type: choice
+      instructions: "[服装] 下着・肌着・インナーの色や柄を指定しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    tie_ribbon_required:
+      type: choice
+      instructions: "[服装] ネクタイ・リボンの着用を義務付けているか（常時または式典・行事時）"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    badge_or_nameplate_required:
+      type: choice
+      instructions: "[服装] 校章・学年章・名札の着用を義務付けているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    belt_restricted:
+      type: choice
+      instructions: "[服装] ベルトの着用や色・素材を指定しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    knitwear_position_restricted:
+      type: choice
+      instructions: "[服装] セーター・カーディガン等の着用位置（ブレザーの上禁止・単独着用禁止等）を制限しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    hoodies_prohibited:
+      type: choice
+      instructions: "[服装] パーカー・トレーナー等の着用を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    # alteration & season
+    alteration_prohibited:
+      type: choice
+      instructions: "[服装] 制服の加工・改造・着崩しを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    shirt_tucking_required:
+      type: choice
+      instructions: "[服装] シャツの裾出し・首元ゆるめ等を禁止しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    holiday_uniform_required:
+      type: choice
+      instructions: "[服装] 休日登校時にも制服または部活動服の着用を義務付けているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    seasonal_change_defined:
+      type: choice
+      instructions: "[服装] 夏服・冬服・移行期間などの衣替え期間を定めているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    vague_appearance_standard:
+      type: choice
+      instructions: "[服装] 「高校生らしい」「華美でない」「端正」など主観的・抽象的な基準を課しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+
+  hair:
+    # processing
+    dye_bleach_prohibited:
+      type: choice
+      instructions: "[頭髪] 染色・脱色・カラーリングを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    perm_prohibited:
+      type: choice
+      instructions: "[頭髪] パーマ・ストレートパーマ・カール等の加工を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    styling_products_prohibited:
+      type: choice
+      instructions: "[頭髪] ワックス・ジェル・整髪料・ヘアアイロン等の使用を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    hair_extensions_prohibited:
+      type: choice
+      instructions: "[頭髪] エクステ・付け毛・ウィッグ・かつらの使用を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    hair_straightening_prohibited:
+      type: choice
+      instructions: "[頭髪] 縮毛矯正・ストレートアイロン等の加工を禁止または事前相談制にしているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    # length & style
+    two_block_or_undercut_prohibited:
+      type: choice
+      instructions: "[頭髪] ツーブロック・刈り上げ・剃り込み・極端な段差を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    length_specified:
+      type: choice
+      instructions: "[頭髪] 前髪（目にかからない）・襟足・もみあげ・耳周り等の長さを規定しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    long_hair_tie_required:
+      type: choice
+      instructions: "[頭髪] 肩につく長髪を結ぶ・束ねる義務があるか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    hair_tie_color_restricted:
+      type: choice
+      instructions: "[頭髪] ヘアゴム・ヘアピンの色（黒・紺・茶等）や装飾を制限しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    facial_hair_prohibited:
+      type: choice
+      instructions: "[頭髪] ひげを伸ばすことを禁止（剃る義務）しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    gender_different_hair_rules:
+      type: noul
+      instructions: "[頭髪] 男子・女子で異なる頭髪規定を設けているか"
+    hair_inspection_stated:
+      type: choice
+      instructions: "[頭髪] 始業式後などの一斉頭髪検査・定期検査を明記しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    # natural hair
+    natural_hair_registration:
+      type: choice
+      instructions: "[頭髪] 地毛（茶髪・くせ毛等）の届出・証明書制度"
+      criteria:
+        certificate_or_form_required: "地毛証明書・地毛届出書（写真添付含む）の提出が必要"
+        consultation_only: "担任等への申し出・相談のみ"
+        not_mentioned: "校則に記載なし"
+
+  cosmetics_accessories:
+    # makeup
+    makeup_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 化粧・メイクを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    makeup_possession_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 化粧品・化粧道具の校内持ち込み・所持を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    nail_polish_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] マニキュア・ネイルを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    nail_length_or_buffing_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 爪を伸ばすことや爪磨き・つや出しを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    colored_lip_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 色付きリップ・口紅を禁止（無色透明・薬用のみ可含む）しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    colored_contacts_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] カラーコンタクトレンズを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    eye_tools_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] アイプチ・ビューラー・つけまつげ・まつエクを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    eyebrow_alteration_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 眉を剃る・抜く・細くする等の加工を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    perfume_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 香水や強い香りの製品の使用を禁止・制限しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    tinted_eyewear_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] サングラス・カラーレンズ眼鏡の着用を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    on_spot_makeup_removal:
+      type: choice
+      instructions: "[化粧・装飾] 違反時にその場で化粧・マニキュアを落とさせる指導を明記しているか"
+      criteria:
+        female_only: "女子のみ規定・義務あり"
+        male_only: "男子のみ規定・義務あり"
+        both: "男女とも規定・義務あり"
+        allowed: "許可・制限なし"
+        not_mentioned: "校則に記載なし"
+    # accessories & body
+    piercing_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] ピアス・イヤリング（透明ピアス含む）を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    piercing_hole_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] ピアスを着用していなくても耳等に穴を開ける行為自体を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    accessories_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 指輪・ネックレス・ブレスレット等の装飾品を禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    tattoo_prohibited:
+      type: choice
+      instructions: "[化粧・装飾] 刺青・タトゥーを禁止しているか"
+      criteria:
+        female_only_prohibited: "女子のみ禁止"
+        male_only_prohibited: "男子のみ禁止"
+        both_prohibited: "男女とも禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+
+  phone:
+    # carry_in
+    carry_in_policy:
+      type: choice
+      instructions: "[スマホ] スマートフォン・携帯電話の校内持ち込み手続き・目的方針"
+      criteria:
+        prohibited: "持ち込み禁止"
+        application_or_pledge_required: "事前届出・保管願・保護者誓約書が必要"
+        permitted_for_commute_or_safety: "登下校の防犯・緊急連絡等の目的で持ち込み可"
+        permitted_without_application: "届出不要で持ち込み可"
+        not_mentioned: "校則に記載なし"
+    # time
+    use_prohibited_all_day:
+      type: choice
+      instructions: "[スマホ] 登校から下校まで校内での使用を終日原則禁止しているか"
+      criteria:
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    use_prohibited_during_class:
+      type: choice
+      instructions: "[スマホ] 授業中の使用を禁止しているか"
+      criteria:
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    use_prohibited_during_assembly:
+      type: choice
+      instructions: "[スマホ] 集会・式典・HR中の使用を禁止しているか"
+      criteria:
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    use_prohibited_during_exam:
+      type: choice
+      instructions: "[スマホ] 考査・テスト中の使用を禁止しているか"
+      criteria:
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    use_prohibited_during_break:
+      type: choice
+      instructions: "[スマホ] 休み時間の使用を禁止しているか"
+      criteria:
+        prohibited: "禁止"
+        allowed: "許可"
+        allowed_lunch_break: "昼休みのみ許可"
+        not_mentioned: "校則に記載なし"
+    use_prohibited_after_school:
+      type: choice
+      instructions: "[スマホ] 放課後の校内使用を禁止しているか"
+      criteria:
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    # usage
+    use_permitted_with_teacher:
+      type: noul
+      instructions: "[スマホ] 教員の指示・許可による使用を認めているか"
+    use_permitted_for_emergency:
+      type: noul
+      instructions: "[スマホ] 緊急時の使用を認めているか"
+    use_prohibited_for_gaming:
+      type: noul
+      instructions: "[スマホ] ゲームでの使用を禁止しているか"
+    use_prohibited_for_video:
+      type: noul
+      instructions: "[スマホ] 動画視聴での使用を禁止しているか"
+    use_prohibited_for_music:
+      type: noul
+      instructions: "[スマホ] 音楽視聴・イヤホンでの使用を禁止しているか"
+    use_prohibited_for_social_media:
+      type: noul
+      instructions: "[スマホ] SNSでの使用を禁止しているか"
+    use_prohibited_for_calling:
+      type: noul
+      instructions: "[スマホ] 通話での使用を禁止しているか"
+    use_prohibited_for_photo_recording:
+      type: noul
+      instructions: "[スマホ] 校内での写真撮影・録画・録音を禁止しているか"
+    # place
+    use_prohibited_in_places:
+      type: noul
+      instructions: "[スマホ] 校内の特定場所（廊下・階段・食堂等）での使用を禁止しているか"
+    use_prohibited_in_transportation:
+      type: noul
+      instructions: "[スマホ] 登下校時の電車・バス等公共交通機関内での使用を禁止・制限しているか"
+    use_prohibited_around_school:
+      type: noul
+      instructions: "[スマホ] 登下校時の通学路・学校周辺での使用（歩きスマホ・自転車運転中含む）を禁止しているか"
+    # other
+    power_policy_in_school:
+      type: choice
+      instructions: "[スマホ] 校内での電源・マナーモード規定"
+      criteria:
+        power_off_required: "電源オフ義務"
+        silent_mode_allowed: "電源オフまたはマナーモード設定義務"
+        no_power_rule: "電源規定なし"
+        not_mentioned: "校則に記載なし"
+    storage_policy:
+      type: choice
+      instructions: "[スマホ] 校内での端末保管方法"
+      criteria:
+        teacher_custody: "先生に預ける"
+        locker_storage: "ロッカー保管"
+        bag: "電源を切って鞄に保管"
+        bag_or_locker_storage: "鞄またはロッカーに保管"
+        other_specified_storage: "その他指定の保管方法"
+        self_management_unspecified: "自己管理"
+        no_storage_rule: "保管規定なし"
+        not_mentioned: "校則に記載なし"
+    charge_prohibited_in_school:
+      type: choice
+      instructions: "[スマホ] 校内での充電規定"
+      criteria:
+        prohibited: "禁止"
+        allowed_with_permission: "許可制で充電可"
+        allowed_in_designated_places: "指定場所でのみ充電可"
+        not_mentioned: "校則に記載なし"
+    home_and_night_intervention:
+      type: noul
+      instructions: "[スマホ] 家庭内ルール提出・夜間使用時間制限（22時〜6時等）・充電場所指定・保護者確認など私生活への介入規定があるか"
+    filtering_required:
+      type: noul
+      instructions: "[スマホ] フィルタリングサービスやペアレンタルコントロールの加入・設定を求めているか"
+
+  belongings:
+    # items
+    unnecessary_items_blanket_prohibited:
+      type: noul
+      instructions: "[持ち物] 学校生活・学習に不要な物の一律持ち込みを禁止しているか"
+    manga_magazines_prohibited:
+      type: noul
+      instructions: "[持ち物] 漫画・雑誌・娯楽本の持ち込みを禁止しているか"
+    games_toys_prohibited:
+      type: noul
+      instructions: "[持ち物] ゲーム機・トランプ・遊具等の持ち込みを禁止しているか"
+    dangerous_items_prohibited:
+      type: noul
+      instructions: "[持ち物] 刃物・火気など危険物の所持・持参を禁止しているか"
+    valuables_restricted:
+      type: noul
+      instructions: "[持ち物] 多額の金銭・貴重品の持参を禁止または抑制しているか"
+    # management
+    name_label_required:
+      type: noul
+      instructions: "[持ち物] 所持品への記名（氏名・クラス等）を義務付けているか"
+    student_id_always_required:
+      type: noul
+      instructions: "[持ち物] 生徒証・生徒手帳の常時携行を義務付けているか"
+    belongings_inspection_stated:
+      type: noul
+      instructions: "[持ち物] 鞄・ロッカー等の所持品検査の規定があるか"
+    uniform_hair_inspection_stated:
+      type: noul
+      instructions: "[持ち物] 服装・頭髪検査（容儀検査）の規定があるか"
+
+  campus:
+    # leaving & stay
+    leaving_campus_policy:
+      type: choice
+      instructions: "[校内生活] 登校後・昼休み等の校外外出方針"
+      criteria:
+        prohibited: "外出禁止・無断外出禁止"
+        permission_required: "教員の許可・外出届で可"
+        allowed: "外出可"
+        not_mentioned: "校則に記載なし"
+    final_dismissal_time_defined:
+      type: noul
+      instructions: "[校内生活] 最終下校時刻・残留時刻を定めているか"
+    # daily life
+    eating_during_class_prohibited:
+      type: noul
+      instructions: "[校内生活] 授業中の飲食を禁止しているか"
+    eating_outside_designated_area_prohibited:
+      type: noul
+      instructions: "[校内生活] 廊下・教室外など指定場所以外での飲食や歩き食いを禁止しているか"
+    buying_snacks_on_commute_prohibited:
+      type: noul
+      instructions: "[校内生活] 登下校時の買い食い・店舗立ち寄り飲食を禁止しているか"
+    money_lending_prohibited:
+      type: noul
+      instructions: "[校内生活] 生徒間の金銭貸借・売買を禁止しているか"
+    posting_permission_required:
+      type: noul
+      instructions: "[校内生活] 校内でのポスター・掲示物の掲示に学校の許可を必要としているか"
+    distribution_permission_required:
+      type: noul
+      instructions: "[校内生活] 校内でのビラ・印刷物の配布に学校の許可を必要としているか"
+    assembly_permission_required:
+      type: noul
+      instructions: "[校内生活] 校内での集会・イベント開催に学校の許可を必要としているか"
+    # study & exam
+    exam_cheating_prohibited:
+      type: noul
+      instructions: "[校内生活] 考査でのカンニング等の不正行為を禁止しているか"
+    exam_suspicious_behavior_treated_as_cheating:
+      type: noul
+      instructions: "[校内生活] 考査中の私語・よそ見・机上の不要物など疑わしい行為も不正とみなす規定があるか"
+
+  offcampus:
+    # curfew & stay
+    curfew_defined:
+      type: noul
+      instructions: "[校外生活] 夜間外出の門限時刻（21時・22時等）を定めているか"
+    overnight_stay_restricted:
+      type: noul
+      instructions: "[校外生活] 無断外泊や友人宅への外泊を禁止・届出制にしているか"
+    travel_notification_required:
+      type: noul
+      instructions: "[校外生活] 旅行・合宿・宿泊を伴う外出に学校への届出や許可を必要としているか"
+    # places & conduct
+    amusement_venues_prohibited:
+      type: noul
+      instructions: "[校外生活] ゲームセンター・カラオケ・パチンコ・繁華街等への立入を禁止・制限しているか"
+    dating_restricted:
+      type: noul
+      instructions: "[校外生活] 交際・異性交遊を制限または禁止しているか"
+    sns_posting_restricted:
+      type: noul
+      instructions: "[校外生活] SNS・インターネット上での発信・書き込みを制限しているか"
+    political_activity_restricted:
+      type: noul
+      instructions: "[校外生活] 政治活動・署名・デモ参加等を制限または届出制にしているか"
+    expression_or_publication_restricted:
+      type: noul
+      instructions: "[校外生活] 校外での出版・印刷物・メディア出演等の表現行為を制限・許可制にしているか"
+
+  part_time:
+    # policy
+    part_time_job_policy:
+      type: choice
+      instructions: "[アルバイト] アルバイトの基本方針"
+      criteria:
+        prohibited: "原則禁止"
+        permission_required: "許可制・届出制で可"
+        allowed_freely: "自由・制限なし"
+        not_mentioned: "校則に記載なし"
+    economic_hardship_exception:
+      type: noul
+      instructions: "[アルバイト] 家庭の経済的事情などやむを得ない場合の例外許可を規定しているか"
+    vacation_only_allowed:
+      type: noul
+      instructions: "[アルバイト] 長期休業中（夏休み・冬休み等）に限って許可する規定があるか"
+    # conditions
+    guardian_consent_required:
+      type: noul
+      instructions: "[アルバイト] 保護者の同意・連署を必要としているか"
+    job_type_restricted:
+      type: noul
+      instructions: "[アルバイト] 風俗・酒類提供・危険業務など職種や就業場所を制限しているか"
+    night_work_prohibited:
+      type: noul
+      instructions: "[アルバイト] 夜間（21時・22時以降等）の就労を禁止しているか"
+    academic_condition_required:
+      type: noul
+      instructions: "[アルバイト] 成績・出席状況・学年などの条件を課しているか"
+
+  commute:
+    # bicycle
+    bicycle_commuting_policy:
+      type: choice
+      instructions: "[通学・交通] 自転車通学の方針"
+      criteria:
+        prohibited: "自転車通学禁止"
+        permission_or_registration_required: "許可制・登録制・ステッカー貼付が必要"
+        allowed_freely: "届出不要で可"
+        not_mentioned: "校則に記載なし"
+    helmet_required:
+      type: noul
+      instructions: "[通学・交通] 自転車通学時のヘルメット着用を義務付けているか"
+    insurance_required:
+      type: noul
+      instructions: "[通学・交通] 自転車保険への加入を義務付けているか"
+    # traffic rules
+    two_up_or_umbrella_prohibited:
+      type: noul
+      instructions: "[通学・交通] 二人乗り・並進・傘差し運転を禁止しているか"
+    earphone_cycling_prohibited:
+      type: noul
+      instructions: "[通学・交通] イヤホン・ヘッドホン装着での自転車運転を禁止しているか"
+
+  vehicle:
+    # license
+    license_acquisition_policy:
+      type: choice
+      instructions: "[免許・車両] 原付・二輪・四輪免許の取得方針"
+      criteria:
+        prohibited: "免許取得禁止（三ない運動等）"
+        grade3_or_special_permission: "3年生・就職内定者・特別許可のみ取得可"
+        permission_or_notification_required: "許可制・届出制で取得可"
+        allowed_freely: "自由"
+        not_mentioned: "校則に記載なし"
+    # riding & commute
+    motorcycle_commute_policy:
+      type: choice
+      instructions: "[免許・車両] 原付・バイク通学の方針"
+      criteria:
+        prohibited: "バイク・原付通学禁止"
+        permission_required: "遠距離・公共交通不便等の条件付き許可制"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+    passenger_riding_prohibited:
+      type: noul
+      instructions: "[免許・車両] 生徒や友人運転のバイク・自動車への同乗を禁止しているか"
+    license_custody_by_school:
+      type: noul
+      instructions: "[免許・車両] 取得した免許証を学校で預かり管理する規定があるか"
+
+  meta:
+    gender_gap_score:
+      type: score
+      instructions: "[指数] 男女で異なる規定の多さ・非対称性の強さ"
+      criteria:
+        - "男女同一規定のみ"
+        - "男女格差あり"
+    privacy_intervention_score:
+      type: score
+      instructions: "[指数] プライバシーへの介入の強さ"
+      criteria:
+        - "介入なし"
+        - "介入あり"
+    personal_life_intervention_score:
+      type: score
+      instructions: "[指数] 私生活への介入の強さ"
+      criteria:
+        - "介入なし"
+        - "介入あり"
+    body_modification_intervention_score:
+      type: score
+      instructions: "[指数] 身体改変・装飾への介入の強さ"
+      criteria:
+        - "介入なし"
+        - "介入あり"
+    # gender attribution
+    has_direct_gender_rules:
+      type: noul
+      instructions: "[メタ] 男子・女子という性別を直接条件にして異なる規定（靴下・髪型・下着等）を設けているか"
+    has_gender_garment_mandate:
+      type: noul
+      instructions: "[メタ] 性別によって特定の制服アイテム（例: 女子はスカート、男子はズボン）を強制しているか"
+    has_garment_conditioned_rules:
+      type: noul
+      instructions: "[メタ] 性別ではなく特定衣服の着用を条件とした規定（例: スカート着用時は白靴下）があるか"
+    has_gender_free_uniform_types:
+      type: noul
+      instructions: "[メタ] 男女別ではなくタイプA/Bやスカート型/スラックス型など性別不問の選択制制服があるか"
+
+  sanction:
+    # presence
+    has_expulsion:
+      type: noul
+      instructions: "[制裁] 懲戒・制裁として「退学」の規定があるか"
+    has_suspension:
+      type: noul
+      instructions: "[制裁] 懲戒・制裁として「停学」の規定があるか"
+    has_reprimand:
+      type: noul
+      instructions: "[制裁] 懲戒・制裁として「訓告」の規定があるか"
+    has_confinement_or_separate_room:
+      type: noul
+      instructions: "[制裁] 懲戒・制裁として「謹慎」「自宅待機」「別室指導」の規定があるか"
+    has_special_guidance:
+      type: noul
+      instructions: "[制裁] 懲戒・制裁として「特別指導」の規定があるか"
+    has_temporary_custody:
+      type: noul
+      instructions: "[制裁] 違反物の「一時預かり」（当日返却・一定期間後返却・保護者返却等）の規定があるか"
+    has_confiscation_or_disposal:
+      type: noul
+      instructions: "[制裁] 違反物の「没収」（返却なし・廃棄等）の規定があるか"
+    has_reflection_or_service:
+      type: noul
+      instructions: "[制裁] 違反時の「反省文・始末書」や「奉仕・清掃指導」の規定があるか"
+    has_guardian_summon:
+      type: noul
+      instructions: "[制裁] 違反時の「保護者召還・来校要請・面談」の規定があるか"
+    has_permission_revocation:
+      type: noul
+      instructions: "[制裁] 違反時の「許可取消・利用停止」（自転車・バイク・アルバイト等）の規定があるか"
+    has_compensation:
+      type: noul
+      instructions: "[制裁] 破損・汚損時の「弁償・賠償」の規定があるか"
+    has_phone_contract_cancellation:
+      type: noul
+      instructions: "[制裁] 違反時の「携帯電話・スマホの解約手続き・解約証明書提出」の規定があるか"
+    has_exam_zero_score:
+      type: noul
+      instructions: "[制裁] 試験不正行為に対する「0点処分・無効」の規定があるか"
+    has_send_home_instruction:
+      type: noul
+      instructions: "[制裁] 服装・身だしなみ違反等で「一旦帰宅させて再登校させる指導」の規定があるか"
+    has_license_custody:
+      type: noul
+      instructions: "[制裁] 指導措置として「運転免許証を一定期間学校で預かる」規定があるか"
+    has_post_guidance_job_ban:
+      type: noul
+      instructions: "[制裁] 特別指導後の「一定期間アルバイト禁止・不許可」の規定があるか"
+    has_going_out_restriction:
+      type: noul
+      instructions: "[制裁] 謹慎・指導期間中の「外出制限」の規定があるか"
+    has_grade_retention:
+      type: noul
+      instructions: "[制裁] 進級・卒業の不認定による「原級留置（留年）・再履修」の規定があるか"
+    has_disciplinary_extension:
+      type: noul
+      instructions: "[制裁] 指導経過が良好でない場合の「停学・指導期間の延長」の規定があるか"
+    has_award_ineligibility:
+      type: noul
+      instructions: "[制裁] 懲戒を受けた生徒を「表彰対象から除外する」規定があるか"
+
+  violation_sanction:
+    # by_violation
+    other_general_violation:
+      type: choice
+      instructions: "[違反別制裁] その他の校則違反全般に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        guidance_or_warning: "注意・指導・反省文"
+        special_guidance_or_confinement: "特別指導・謹慎・別室指導"
+        suspension: "停学"
+        expulsion: "退学を含む懲戒"
+    smartphone:
+      type: choice
+      instructions: "[違反別制裁] スマートフォン・携帯電話の違反に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        guidance_or_warning: "注意・指導のみ"
+        same_day_confiscation: "当日返却の一時預かり・没収"
+        fixed_days_or_guardian_pickup: "一定期間預かり・保護者引き取り"
+        special_guidance_or_suspension: "特別指導・謹慎・停学等の懲戒"
+        contract_cancellation: "解約手続き・解約証明書の提出"
+    appearance_uniform_hair:
+      type: choice
+      instructions: "[違反別制裁] 服装・頭髪・化粧・装飾品の違反に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        guidance_or_correction: "注意・是正指導"
+        sent_home_or_bar_from_class: "帰宅指導・授業参加制限・別室指導"
+        repurchase_or_confiscation: "再購入命令・違反物の没収・預かり"
+        special_guidance_or_suspension: "特別指導・謹慎・停学等の懲戒"
+    exam_cheating:
+      type: choice
+      instructions: "[違反別制裁] 考査（テスト）の不正行為に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        zero_score_subject: "当該科目を0点・無効"
+        zero_score_all_subjects: "全科目を0点・無効"
+        special_guidance_or_suspension: "特別指導・謹慎・停学"
+        expulsion: "退学を含む厳罰"
+    commute_vehicle_license:
+      type: choice
+      instructions: "[違反別制裁] 通学・自転車・バイク・無断免許取得の違反に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        guidance_or_warning: "注意・指導"
+        permission_revocation_or_ban: "通学許可取消・利用禁止・免許証預かり"
+        special_guidance_or_suspension: "特別指導・謹慎・停学"
+        expulsion: "退学を含む厳罰"
+    part_time_job:
+      type: choice
+      instructions: "[違反別制裁] 無断アルバイト等のアルバイト違反に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        guidance_or_warning: "注意・指導"
+        permission_revocation_or_stop: "許可取消・アルバイト中止命令"
+        special_guidance_or_suspension: "特別指導・謹慎・停学"
+    smoking_drinking_violence:
+      type: choice
+      instructions: "[違反別制裁] 喫煙・飲酒・暴力・いじめ・触法行為に対して科される罰・制裁はどれか"
+      criteria:
+        not_mentioned: "記載なし"
+        guidance_or_reflection: "指導・反省文"
+        special_guidance_or_confinement: "特別指導・謹慎"
+        suspension: "停学"
+        expulsion: "退学を含む懲戒"

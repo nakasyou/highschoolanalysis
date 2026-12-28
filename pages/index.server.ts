@@ -4,9 +4,12 @@ import {
   listAttributeDefinitions,
   listPrefectureSummary,
   listSchools,
+  listScoreRanking,
 } from "../src/server/schools";
 
 export type Props = InferProps<typeof loader>;
+
+const SCORE_METRICS = ["black_score", "gender_gap_score", "privacy_intervention_score"] as const;
 
 export const loader = defineHandler(async (c) => {
   const q = c.req.query("q") ?? "";
@@ -14,7 +17,7 @@ export const loader = defineHandler(async (c) => {
   const attrKey = c.req.query("attr_key") ?? "all";
   const attrValue = c.req.query("attr_value") ?? "all";
 
-  const [schools, attributes, prefectures] = await Promise.all([
+  const [schools, attributes, prefectures, ...rankings] = await Promise.all([
     listSchools({
       q: q || undefined,
       prefecture: prefecture !== "all" ? prefecture : undefined,
@@ -23,12 +26,16 @@ export const loader = defineHandler(async (c) => {
     }),
     listAttributeDefinitions(),
     listPrefectureSummary(),
+    ...SCORE_METRICS.map((metric) => listScoreRanking({ metric, limit: 50, offset: 0 })),
   ]);
+
+  const initialRankings = Object.fromEntries(rankings.map((r) => [r.metric, r]));
 
   return {
     schools,
     attributes,
     prefectures,
+    initialRankings,
     initialFilter: { q, prefecture, attrKey, attrValue },
   };
 });

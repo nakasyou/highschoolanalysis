@@ -1,6 +1,5 @@
 import { Moon, Sun } from "lucide-react";
 import { setDocumentTheme, useTheme } from "../../lib/theme";
-import { Button } from "./Button";
 
 export function ThemeToggle() {
   const theme = useTheme();
@@ -10,18 +9,18 @@ export function ThemeToggle() {
   }
 
   return (
-    <Button
-      variant="ghost"
-      iconOnly
+    <button
+      type="button"
+      className="header-icon-btn"
       onClick={toggle}
-      aria-label={theme === "dark" ? "ライトテーマに切替" : "ダークテーマに切替"}
-      title={theme === "dark" ? "ライトテーマ" : "ダークテーマ"}
+      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      title={theme === "dark" ? "Light mode" : "Dark mode"}
     >
       {theme === "dark" ? (
-        <Sun size={16} strokeWidth={1.8} aria-hidden="true" />
+        <Sun size={16} strokeWidth={1.9} aria-hidden="true" />
       ) : (
-        <Moon size={16} strokeWidth={1.8} aria-hidden="true" />
+        <Moon size={16} strokeWidth={1.9} aria-hidden="true" />
       )}
-    </Button>
+    </button>
   );
 }
