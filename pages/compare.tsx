@@ -1,11 +1,11 @@
 import { Link, useRouter } from "@void/react";
-import { ExternalLink, Plus, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
 import { routeUrl } from "void/routes";
 import { AttributeValue } from "../src/components/AttributeValue";
+import { CompareSchoolPicker } from "../src/components/CompareSchoolPicker";
+import { SchoolSearchPanel } from "../src/components/SchoolSearchPanel";
 import { Button } from "../src/components/ui/Button";
-import { Checkbox } from "../src/components/ui/Checkbox";
-import { Select } from "../src/components/ui/Select";
 import type { AttributeDefinitionRow } from "../src/server/schools";
 import type { Props } from "./compare.server";
 
@@ -13,8 +13,7 @@ const MAX_COMPARE = 6;
 
 export default function ComparePage({ selectedSchools, allSchools, attributes }: Props) {
   const router = useRouter();
-  const [diffOnly, setDiffOnly] = useState(false);
-  const [pickerValue, setPickerValue] = useState("");
+  const [autoOpenPicker, setAutoOpenPicker] = useState(false);
 
   const selectedCodes = selectedSchools.map((s) => s.schoolCode);
   const availableToAdd = useMemo(
@@ -37,7 +36,9 @@ export default function ComparePage({ selectedSchools, allSchools, attributes }:
     if (!code || selectedCodes.includes(code) || selectedCodes.length >= MAX_COMPARE) {
       return;
     }
-    setPickerValue("");
+    if (selectedCodes.length === 0) {
+      setAutoOpenPicker(true);
+    }
     updateCodes([...selectedCodes, code]);
   }
 
@@ -58,9 +59,6 @@ export default function ComparePage({ selectedSchools, allSchools, attributes }:
         selectedSchools.map((s) => s.attributes[def.key]?.normalizedValue ?? "unspecified"),
       );
       const hasDiff = selectedSchools.length > 1 && values.size > 1;
-      if (diffOnly && !hasDiff) {
-        continue;
-      }
 
       let group = byCat.get(def.category);
       if (!group) {
@@ -71,7 +69,7 @@ export default function ComparePage({ selectedSchools, allSchools, attributes }:
       group.items.push({ ...def, hasDiff });
     }
     return groups;
-  }, [attributes, selectedSchools, diffOnly]);
+  }, [attributes, selectedSchools]);
 
   return (
     <>
@@ -84,51 +82,42 @@ export default function ComparePage({ selectedSchools, allSchools, attributes }:
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 7,
-              fontSize: 13.5,
-              cursor: "pointer",
-              userSelect: "none",
-            }}
-          >
-            <Checkbox
-              checked={diffOnly}
-              onCheckedChange={setDiffOnly}
-              ariaLabel="差分のある項目のみ表示"
-            />
-            差分のある項目のみ
-          </label>
-
-          {availableToAdd.length > 0 && selectedSchools.length < MAX_COMPARE && (
-            <Select
-              value={pickerValue}
-              onValueChange={addSchool}
-              placeholder="学校を追加..."
-              ariaLabel="比較する学校を追加"
-              options={availableToAdd.map((s) => ({
-                value: s.schoolCode,
-                label: `${s.name} (${s.prefectureName})`,
-              }))}
-            />
-          )}
+          {selectedSchools.length > 0 &&
+            availableToAdd.length > 0 &&
+            selectedSchools.length < MAX_COMPARE && (
+              <CompareSchoolPicker
+                initialSchools={allSchools}
+                selectedCodes={selectedCodes}
+                onSelect={addSchool}
+                defaultOpen={autoOpenPicker}
+              />
+            )}
         </div>
       </div>
 
       {selectedSchools.length === 0 ? (
-        <div className="table-wrap empty-inline">
-          <p style={{ margin: "0 0 12px" }}>比較する学校が選択されていません。</p>
-          {availableToAdd.length > 0 && (
-            <Button
-              variant="primary"
-              onClick={() => updateCodes(allSchools.slice(0, 3).map((s) => s.schoolCode))}
-            >
-              <Plus size={15} strokeWidth={2} aria-hidden="true" />
-              サンプル3校で比較する
-            </Button>
-          )}
+        <div
+          className="table-wrap"
+          style={{ maxWidth: 520, margin: "32px auto", padding: 0, overflow: "hidden" }}
+        >
+          <div style={{ padding: "18px 20px 14px", borderBottom: "1px solid var(--border)" }}>
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>比較する学校を追加</h2>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--text-muted)" }}>
+              学校名・都道府県・学校コードで検索して、比較を始めましょう（最大{MAX_COMPARE}校）。
+            </p>
+          </div>
+          <SchoolSearchPanel
+            open
+            variant="popover"
+            limit={30}
+            analyzedOnly
+            autoFocus
+            initialSchools={allSchools}
+            excludeCodes={selectedCodes}
+            inputAriaLabel="比較する学校を検索"
+            listAriaLabel="追加可能な学校"
+            onSelect={(school) => addSchool(school.schoolCode)}
+          />
         </div>
       ) : (
         <div className="table-wrap">
@@ -179,7 +168,9 @@ export default function ComparePage({ selectedSchools, allSchools, attributes }:
                 groupedAttributes.map((group) => (
                   <Fragment key={group.category}>
                     <tr className="compare-category-row">
-                      <td colSpan={selectedSchools.length + 1}>{group.categoryLabel}</td>
+                      <td colSpan={selectedSchools.length + 1}>
+                        <span className="compare-category-label">{group.categoryLabel}</span>
+                      </td>
                     </tr>
                     {group.items.map((attr) => (
                       <tr key={attr.key} className={attr.hasDiff ? "compare-row-diff" : undefined}>
@@ -198,7 +189,9 @@ export default function ComparePage({ selectedSchools, allSchools, attributes }:
               )}
 
               <tr className="compare-category-row">
-                <td colSpan={selectedSchools.length + 1}>引用元・出典</td>
+                <td colSpan={selectedSchools.length + 1}>
+                  <span className="compare-category-label">引用元・出典</span>
+                </td>
               </tr>
               <tr>
                 <td className="col-label">原文リンク</td>

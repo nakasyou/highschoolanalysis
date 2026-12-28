@@ -1,6 +1,7 @@
 import { parquetReadObjects } from "hyparquet";
 import { getDatasetParquetBuffer } from "virtual:dataset-parquet";
 import { storage } from "void/storage";
+import { prepareSchoolQuery, scoreSchoolFields } from "../lib/school-search";
 import { findSchoolInParquet } from "./schoolcode-parquet";
 
 export interface AttributeDefinitionRow {
@@ -223,31 +224,36 @@ async function loadDataset(): Promise<DatasetCache> {
       const valueType = String(row.value_type ?? "enum");
       const displayOrder = Number(row.display_order ?? 0);
       const isComparable = Number(row.is_comparable ?? 1) === 1;
-      if (key === "socks_shoes" && !hasSplitSocksShoes) {
-        attributeDefinitions.push(
-          {
-            key: "socks",
-            label: "靴下の指定",
-            category,
-            categoryLabel,
-            valueType,
-            enumValues: ["allowed", "restricted", "unspecified"],
-            description: "靴下の色や丈・形状の指定の有無",
-            displayOrder,
-            isComparable,
-          },
-          {
-            key: "shoes",
-            label: "靴の指定",
-            category,
-            categoryLabel,
-            valueType,
-            enumValues: ["allowed", "restricted", "required", "unspecified"],
-            description: "通学靴の指定や色・種類の制限の有無",
-            displayOrder: displayOrder + 5,
-            isComparable,
-          },
-        );
+      if (key === "gender_attribution") {
+        continue;
+      }
+      if (key === "socks_shoes") {
+        if (!hasSplitSocksShoes) {
+          attributeDefinitions.push(
+            {
+              key: "socks",
+              label: "靴下の指定",
+              category,
+              categoryLabel,
+              valueType,
+              enumValues: ["allowed", "restricted", "unspecified"],
+              description: "靴下の色や丈・形状の指定の有無",
+              displayOrder,
+              isComparable,
+            },
+            {
+              key: "shoes",
+              label: "靴の指定",
+              category,
+              categoryLabel,
+              valueType,
+              enumValues: ["allowed", "restricted", "required", "unspecified"],
+              description: "通学靴の指定や色・種類の制限の有無",
+              displayOrder: displayOrder + 5,
+              isComparable,
+            },
+          );
+        }
         continue;
       }
       attributeDefinitions.push({
@@ -521,23 +527,9 @@ async function loadDataset(): Promise<DatasetCache> {
   return datasetPromise;
 }
 
-function matchesQuery(
-  item: {
-    name: string;
-    kana: string | null;
-    schoolCode: string;
-    prefectureName: string;
-    municipality: string | null;
-  },
-  qLower: string,
-): boolean {
-  return (
-    item.name.toLowerCase().includes(qLower) ||
-    (item.kana?.toLowerCase().includes(qLower) ?? false) ||
-    item.schoolCode.toLowerCase().includes(qLower) ||
-    item.prefectureName.toLowerCase().includes(qLower) ||
-    (item.municipality?.toLowerCase().includes(qLower) ?? false)
-  );
+export async function getAnalyzedSchoolCodes(): Promise<ReadonlySet<string>> {
+  const ds = await loadDataset();
+  return new Set(ds.schoolByCode.keys());
 }
 
 export async function listAttributeDefinitions(): Promise<Array<AttributeDefinitionRow>> {
@@ -561,6 +553,57 @@ export async function listPrefectureSummary(): Promise<
   return [...map.values()];
 }
 
+export interface PrefectureScoreAverage {
+  slug: string;
+  name: string;
+  average: number;
+  count: number;
+  min: number;
+  max: number;
+}
+
+export async function listPrefectureScoreAverages(
+  metric: string,
+): Promise<Array<PrefectureScoreAverage>> {
+  const ds = await loadDataset();
+  const map = new Map<
+    string,
+    { slug: string; name: string; sum: number; count: number; min: number; max: number }
+  >();
+
+  for (const s of ds.schools) {
+    const score = s.scores.find((sc) => sc.metric === metric);
+    if (!score) continue;
+    const existing = map.get(s.prefecture);
+    if (existing) {
+      existing.sum += score.value;
+      existing.count += 1;
+      if (score.value < existing.min) existing.min = score.value;
+      if (score.value > existing.max) existing.max = score.value;
+    } else {
+      map.set(s.prefecture, {
+        slug: s.prefecture,
+        name: s.prefectureName,
+        sum: score.value,
+        count: 1,
+        min: score.value,
+        max: score.value,
+      });
+    }
+  }
+
+  return [...map.values()]
+    .map((entry) => ({
+      slug: entry.slug,
+      name: entry.name,
+      average: Number((entry.sum / entry.count).toFixed(2)),
+      count: entry.count,
+      min: entry.min,
+      max: entry.max,
+    }))
+    .sort((a, b) => b.average - a.average);
+}
+
 export async function listSchools(
   filter: SchoolListFilter = {},
 ): Promise<Array<SchoolWithAttributes>> {
@@ -579,9 +622,15 @@ export async function listSchools(
     }
   }
 
-  if (filter.q && filter.q.trim()) {
-    const qLower = filter.q.trim().toLowerCase();
-    items = items.filter((s) => matchesQuery(s, qLower));
+  const preparedQuery = filter.q ? prepareSchoolQuery(filter.q) : null;
+  if (preparedQuery) {
+    items = items
+      .map((s) => ({ school: s, score: scoreSchoolFields(s, preparedQuery) }))
+      .filter((entry) => entry.score >= 0)
+      .sort(
+        (a, b) => a.score - b.score || a.school.name.localeCompare(b.school.name, "ja"),
+      )
+      .map((entry) => entry.school);
   }
 
   if (filter.attrKey && filter.attrKey !== "all") {
@@ -773,10 +822,13 @@ export async function listScoreRanking(params: {
   const offset = Math.max(params.offset ?? 0, 0);
 
   let ranked = ds.scoresByMetric.get(params.metric) ?? [];
-  const trimmedQ = params.q?.trim();
-  if (trimmedQ) {
-    const qLower = trimmedQ.toLowerCase();
-    ranked = ranked.filter((item) => matchesQuery(item, qLower));
+  const preparedQuery = params.q ? prepareSchoolQuery(params.q) : null;
+  if (preparedQuery) {
+    ranked = ranked
+      .map((item, idx) => ({ item, idx, score: scoreSchoolFields(item, preparedQuery) }))
+      .filter((entry) => entry.score >= 0)
+      .sort((a, b) => a.score - b.score || a.idx - b.idx)
+      .map((entry) => entry.item);
   }
 
   const total = ranked.length;
@@ -810,30 +862,33 @@ export async function searchScoreRanking(params: {
   q: string;
   limit?: number;
 }): Promise<Array<ScoreSuggestionItem>> {
-  const trimmedQ = params.q.trim();
-  if (!trimmedQ) {
+  const preparedQuery = prepareSchoolQuery(params.q);
+  if (!preparedQuery) {
     return [];
   }
   const ds = await loadDataset();
   const limit = Math.min(Math.max(params.limit ?? 8, 1), 20);
-  const qLower = trimmedQ.toLowerCase();
   const ranked = ds.scoresByMetric.get(params.metric) ?? [];
 
-  const matches: Array<ScoreSuggestionItem> = [];
+  const matches: Array<{ item: ScoreSuggestionItem; score: number }> = [];
   for (let i = 0; i < ranked.length; i++) {
     const r = ranked[i]!;
-    if (matchesQuery(r, qLower)) {
+    const score = scoreSchoolFields(r, preparedQuery);
+    if (score >= 0) {
       matches.push({
-        schoolCode: r.schoolCode,
-        name: r.name,
-        prefectureName: r.prefectureName,
-        value: r.value,
-        rank: i,
+        score,
+        item: {
+          schoolCode: r.schoolCode,
+          name: r.name,
+          prefectureName: r.prefectureName,
+          value: r.value,
+          rank: i,
+        },
       });
-      if (matches.length >= limit) break;
     }
   }
-  return matches;
+  matches.sort((a, b) => a.score - b.score || a.item.rank - b.item.rank);
+  return matches.slice(0, limit).map((m) => m.item);
 }
 
 export interface AttributeDistributionItem {

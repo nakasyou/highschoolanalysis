@@ -124,7 +124,7 @@ export function mapV3ToAttributes(rec: JevRecord): Array<MappedAttr> {
       normalizedValue: nv,
       displayValue: dv,
       detailSummary: det.length ? det.join(" / ") : null,
-      genderScope: gDefault,
+      genderScope: "all",
       confidence: confLabel(uPol.confidence),
     });
   }
@@ -177,7 +177,7 @@ export function mapV3ToAttributes(rec: JevRecord): Array<MappedAttr> {
       normalizedValue: isFree ? "allowed" : isRequired ? "required" : "restricted",
       displayValue: isFree ? "指定なし" : isRequired ? "指定通学靴" : "通学靴の色・種類指定",
       detailSummary: null,
-      genderScope: gDefault,
+      genderScope: "all",
       confidence: confLabel(oShoe.confidence),
     });
   }
@@ -482,7 +482,7 @@ export function mapV3ToAttributes(rec: JevRecord): Array<MappedAttr> {
       special_guidance_or_suspension: ["prohibited", "特別指導・停学"],
     };
     const [nv, dv] = map[vsApp.choice] ?? ["restricted", "制裁規定あり"];
-    out.push({ key: "appearance_sanction", normalizedValue: nv, displayValue: dv, detailSummary: null, genderScope: gDefault, confidence: confLabel(vsApp.confidence) });
+    out.push({ key: "appearance_sanction", normalizedValue: nv, displayValue: dv, detailSummary: null, genderScope: "all", confidence: confLabel(vsApp.confidence) });
   }
 
   const vsExam = getChoice(a, "violation_sanction__exam_cheating");

@@ -38,7 +38,6 @@ function formatDisplayValue(attribute: StructuredAttributeItem): string {
 export function AttributeValue({
   attribute,
   showSummary = false,
-  showGenderNote = showSummary,
 }: AttributeValueProps) {
   if (!attribute) {
     return (
@@ -51,8 +50,6 @@ export function AttributeValue({
 
   const meta = getNormalizedValueMeta(attribute.normalizedValue);
   const displayValue = formatDisplayValue(attribute);
-  const renderGenderNote =
-    showGenderNote && attribute.genderScope === "asymmetric" && !displayValue.includes("男女");
 
   return (
     <div>
@@ -61,7 +58,6 @@ export function AttributeValue({
           <StatusIcon normalizedValue={attribute.normalizedValue} />
           {displayValue}
         </span>
-        {renderGenderNote && <span className="gender-note">男女差あり</span>}
       </div>
       {showSummary && attribute.detailSummary && (
         <span className="attr-summary">{attribute.detailSummary}</span>

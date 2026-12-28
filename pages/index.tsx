@@ -3,11 +3,13 @@ import { Columns3, ExternalLink, RotateCcw, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { routeUrl } from "void/routes";
 import { AttributeValue } from "../src/components/AttributeValue";
+import { JapanBlackScoreMap } from "../src/components/JapanBlackScoreMap";
 import { ScoreCharts } from "../src/components/ScoreCharts";
 import { Button } from "../src/components/ui/Button";
 import { Checkbox } from "../src/components/ui/Checkbox";
 import { Select } from "../src/components/ui/Select";
 import { getNormalizedValueMeta } from "../src/lib/attributes";
+import { prepareSchoolQuery, scoreSchoolFields } from "../src/lib/school-search";
 import type { Props } from "./index.server";
 
 const SUMMARY_COLUMNS = [
@@ -24,6 +26,7 @@ export default function HomePage({
   schools,
   attributes,
   prefectures,
+  prefectureScoresByMetric,
   initialRankings,
   initialFilter,
 }: Props) {
@@ -40,36 +43,40 @@ export default function HomePage({
   );
 
   const filteredSchools = useMemo(() => {
-    const normalizedQ = query.trim().toLowerCase();
-    return schools.filter((school) => {
+    const preparedQuery = prepareSchoolQuery(query);
+    const matched: Array<{ school: (typeof schools)[number]; score: number }> = [];
+
+    for (const school of schools) {
       if (prefecture !== "all" && school.prefecture !== prefecture) {
-        return false;
-      }
-      if (normalizedQ) {
-        const hay = [
-          school.name,
-          school.kana ?? "",
-          school.schoolCode,
-          school.prefectureName,
-          school.municipality ?? "",
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(normalizedQ)) {
-          return false;
-        }
+        continue;
       }
       if (attrKey !== "all") {
         const attr = school.attributes[attrKey];
         if (!attr) {
-          return false;
+          continue;
         }
         if (attrValue !== "all" && attr.normalizedValue !== attrValue) {
-          return false;
+          continue;
         }
       }
-      return true;
-    });
+      if (preparedQuery) {
+        const score = scoreSchoolFields(school, preparedQuery);
+        if (score < 0) {
+          continue;
+        }
+        matched.push({ school, score });
+      } else {
+        matched.push({ school, score: 0 });
+      }
+    }
+
+    if (preparedQuery) {
+      matched.sort(
+        (a, b) => a.score - b.score || a.school.name.localeCompare(b.school.name, "ja"),
+      );
+    }
+
+    return matched.map((m) => m.school);
   }, [schools, prefecture, query, attrKey, attrValue]);
 
   const schoolByCode = useMemo(() => new Map(schools.map((s) => [s.schoolCode, s])), [schools]);
@@ -138,6 +145,12 @@ export default function HomePage({
       </section>
 
       <ScoreCharts initialRankings={initialRankings} />
+
+      <JapanBlackScoreMap
+        scoresByMetric={prefectureScoresByMetric}
+        selectedPrefecture={prefecture}
+        onSelectPrefecture={setPrefecture}
+      />
 
       <div className="page-head">
         <div>
@@ -237,10 +250,11 @@ export default function HomePage({
                     onClick={() => toggleSelect(school.schoolCode)}
                     style={{ cursor: "pointer" }}
                   >
-                    <td onClick={(e) => e.stopPropagation()}>
+                    <td>
                       <Checkbox
                         checked={checked}
                         disabled={disabled}
+                        onClick={(e) => e.stopPropagation()}
                         onCheckedChange={() => toggleSelect(school.schoolCode)}
                         ariaLabel={`${school.name}を比較に追加`}
                       />

@@ -44,14 +44,16 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
     return groups;
   }, [attributes]);
 
-  const hasRuleData = useMemo(
-    () =>
-      attributes.some((def) => {
-        const attr = school?.attributes[def.key];
-        return attr != null && attr.normalizedValue !== "unspecified";
-      }),
-    [attributes, school],
-  );
+  const hasRuleData = useMemo(() => {
+    if (!school) {
+      return false;
+    }
+    return (
+      Object.keys(school.attributes).length > 0 ||
+      school.scores.length > 0 ||
+      school.citations.some((c) => c.sourceType === "kousoku_org")
+    );
+  }, [school]);
 
   if (!school) {
     return (

@@ -12,23 +12,16 @@ export const loader = defineHandler(async (c) => {
     .filter(Boolean)
     .slice(0, 6);
 
-  const [allSchools, attributes] = await Promise.all([
+  const [allSchools, requestedSchools, attributes] = await Promise.all([
     listSchools({ limit: 200 }),
+    requestedCodes.length > 0
+      ? listSchools({ codes: requestedCodes, limit: 6 })
+      : Promise.resolve([]),
     listAttributeDefinitions(),
   ]);
 
-  const selectedCodes =
-    requestedCodes.length > 0
-      ? requestedCodes.filter((code) => allSchools.some((s) => s.schoolCode === code))
-      : allSchools.slice(0, 3).map((s) => s.schoolCode);
-
-  const schoolMap = new Map(allSchools.map((s) => [s.schoolCode, s]));
-  const selectedSchools = selectedCodes
-    .map((code) => schoolMap.get(code))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
-
   return {
-    selectedSchools,
+    selectedSchools: requestedSchools,
     allSchools: allSchools.map((s) => ({
       schoolCode: s.schoolCode,
       name: s.name,

@@ -19,9 +19,12 @@ domains:
       type: choice
       instructions: "[服装] 異装届・制服の例外着用許可制度があるか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     gender_choice_policy:
       type: choice
       instructions: "[服装] スラックス・スカート等の性別選択方針"
@@ -44,37 +47,107 @@ domains:
       type: choice
       instructions: "[服装] スカートの折り曲げ・丈詰め・加工を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     socks_color_restricted:
       type: choice
       instructions: "[服装] 靴下（ソックス）の色・柄・無地を指定しているか"
       criteria:
-        restricted: "色・柄・無地の指定あり"
-        allowed: "自由・制限なし"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
+        allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     tights_stockings_color_restricted:
       type: choice
       instructions: "[服装] タイツ・ストッキングの色や着用を規定しているか"
       criteria:
-        restricted: "色・着用条件の指定あり"
-        allowed: "自由・制限なし"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
+        allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     socks_length_or_style_restricted:
       type: choice
       instructions: "[服装] 靴下の丈・ルーズソックス禁止等の形状を指定しているか"
       criteria:
-        restricted: "丈・形状の指定あり"
-        allowed: "自由・制限なし"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
+        allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
+    # under-skirt & legwear
+    under_skirt_jersey_in_school:
+      type: choice
+      instructions: "[服装] 校内でのスカート下ジャージ・スウェット・体育着着用（いわゆるはにわスタイル）の基本方針"
+      criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+        other: "その他"
+    under_skirt_jersey_allowed_if_hidden:
+      type: noul
+      instructions: "[服装] スカート下のジャージ等はスカートの裾から見えなければ許可しているか"
+    under_skirt_jersey_allowed_during_commute:
+      type: noul
+      instructions: "[服装] 登下校中（徒歩含む）のスカート下ジャージ着用を許可しているか"
+    under_skirt_jersey_allowed_on_bicycle_or_bike:
+      type: noul
+      instructions: "[服装] 自転車・原付バイク乗車時のスカート下ジャージ着用を許可しているか"
+    under_skirt_spats_in_school:
+      type: choice
+      instructions: "[服装] スカート下のスパッツ・レギンス着用の基本方針"
+      criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+        other: "その他"
+    under_skirt_spats_hidden_required:
+      type: noul
+      instructions: "[服装] スパッツ・レギンスはスカートから見えないこと（裾から出ないこと）を条件としているか"
+    leg_warmer_in_school:
+      type: choice
+      instructions: "[服装] 校内でのレッグウォーマー着用方針"
+      criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+        other: "その他"
+    leg_warmer_allowed_during_commute:
+      type: noul
+      instructions: "[服装] 登下校時のレッグウォーマー着用を許可しているか"
+    socks_over_tights_prohibited:
+      type: noul
+      instructions: "[服装] タイツ・ストッキングの上からの靴下重ね履きを禁止しているか"
+    sagging_pants_prohibited:
+      type: noul
+      instructions: "[服装] 腰パン・ズボンの下げ履きを禁止しているか"
+    shoe_heel_crushing_prohibited:
+      type: noul
+      instructions: "[服装] 靴のかかとつぶしを禁止しているか"
     indoor_shoes_designated:
       type: choice
       instructions: "[服装] 学校指定の上履き・体育館履きの着用義務があるか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     outdoor_shoes_policy:
       type: choice
       instructions: "[服装] 通学靴（外履き）の規定"
@@ -96,80 +169,113 @@ domains:
       type: choice
       instructions: "[服装] 下着・肌着・インナーの色や柄を指定しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     tie_ribbon_required:
       type: choice
       instructions: "[服装] ネクタイ・リボンの着用を義務付けているか（常時または式典・行事時）"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     badge_or_nameplate_required:
       type: choice
       instructions: "[服装] 校章・学年章・名札の着用を義務付けているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     belt_restricted:
       type: choice
       instructions: "[服装] ベルトの着用や色・素材を指定しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     knitwear_position_restricted:
       type: choice
       instructions: "[服装] セーター・カーディガン等の着用位置（ブレザーの上禁止・単独着用禁止等）を制限しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     hoodies_prohibited:
       type: choice
       instructions: "[服装] パーカー・トレーナー等の着用を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     # alteration & season
     alteration_prohibited:
       type: choice
       instructions: "[服装] 制服の加工・改造・着崩しを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     shirt_tucking_required:
       type: choice
       instructions: "[服装] シャツの裾出し・首元ゆるめ等を禁止しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     holiday_uniform_required:
       type: choice
       instructions: "[服装] 休日登校時にも制服または部活動服の着用を義務付けているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     seasonal_change_defined:
       type: choice
       instructions: "[服装] 夏服・冬服・移行期間などの衣替え期間を定めているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     vague_appearance_standard:
       type: choice
       instructions: "[服装] 「高校生らしい」「華美でない」「端正」など主観的・抽象的な基準を課しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
 
   hair:
     # processing
@@ -177,83 +283,133 @@ domains:
       type: choice
       instructions: "[頭髪] 染色・脱色・カラーリングを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     perm_prohibited:
       type: choice
       instructions: "[頭髪] パーマ・ストレートパーマ・カール等の加工を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     styling_products_prohibited:
       type: choice
       instructions: "[頭髪] ワックス・ジェル・整髪料・ヘアアイロン等の使用を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     hair_extensions_prohibited:
       type: choice
       instructions: "[頭髪] エクステ・付け毛・ウィッグ・かつらの使用を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     hair_straightening_prohibited:
       type: choice
       instructions: "[頭髪] 縮毛矯正・ストレートアイロン等の加工を禁止または事前相談制にしているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     # length & style
-    two_block_or_undercut_prohibited:
+    two_block_prohibited:
       type: choice
-      instructions: "[頭髪] ツーブロック・刈り上げ・剃り込み・極端な段差を禁止しているか"
+      instructions: "[頭髪] ツーブロックを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
+    undercut_or_extreme_layer_prohibited:
+      type: choice
+      instructions: "[頭髪] 刈り上げ・極端な段差を禁止しているか"
+      criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+        other: "その他"
+    shaved_line_prohibited:
+      type: choice
+      instructions: "[頭髪] 剃り込み・頭部へのライン入れを禁止しているか"
+      criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
+        prohibited: "禁止"
+        allowed: "許可"
+        not_mentioned: "校則に記載なし"
+        other: "その他"
     length_specified:
       type: choice
       instructions: "[頭髪] 前髪（目にかからない）・襟足・もみあげ・耳周り等の長さを規定しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     long_hair_tie_required:
       type: choice
       instructions: "[頭髪] 肩につく長髪を結ぶ・束ねる義務があるか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     hair_tie_color_restricted:
       type: choice
       instructions: "[頭髪] ヘアゴム・ヘアピンの色（黒・紺・茶等）や装飾を制限しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     facial_hair_prohibited:
       type: choice
       instructions: "[頭髪] ひげを伸ばすことを禁止（剃る義務）しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
-    gender_different_hair_rules:
-      type: noul
-      instructions: "[頭髪] 男子・女子で異なる頭髪規定を設けているか"
+        other: "その他"
     hair_inspection_stated:
       type: choice
       instructions: "[頭髪] 始業式後などの一斉頭髪検査・定期検査を明記しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     # natural hair
     natural_hair_registration:
       type: choice
@@ -269,108 +425,153 @@ domains:
       type: choice
       instructions: "[化粧・装飾] 化粧・メイクを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     makeup_possession_prohibited:
       type: choice
       instructions: "[化粧・装飾] 化粧品・化粧道具の校内持ち込み・所持を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     nail_polish_prohibited:
       type: choice
       instructions: "[化粧・装飾] マニキュア・ネイルを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     nail_length_or_buffing_prohibited:
       type: choice
       instructions: "[化粧・装飾] 爪を伸ばすことや爪磨き・つや出しを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     colored_lip_prohibited:
       type: choice
       instructions: "[化粧・装飾] 色付きリップ・口紅を禁止（無色透明・薬用のみ可含む）しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     colored_contacts_prohibited:
       type: choice
       instructions: "[化粧・装飾] カラーコンタクトレンズを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     eye_tools_prohibited:
       type: choice
       instructions: "[化粧・装飾] アイプチ・ビューラー・つけまつげ・まつエクを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     eyebrow_alteration_prohibited:
       type: choice
       instructions: "[化粧・装飾] 眉を剃る・抜く・細くする等の加工を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     perfume_prohibited:
       type: choice
       instructions: "[化粧・装飾] 香水や強い香りの製品の使用を禁止・制限しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     tinted_eyewear_prohibited:
       type: choice
       instructions: "[化粧・装飾] サングラス・カラーレンズ眼鏡の着用を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     on_spot_makeup_removal:
       type: choice
       instructions: "[化粧・装飾] 違反時にその場で化粧・マニキュアを落とさせる指導を明記しているか"
       criteria:
-        restricted: "規定・義務あり"
+        male_only_restricted: "男子のみ規定あり"
+        female_only_restricted: "女子のみ規定あり"
+        restricted: "規定あり"
         allowed: "許可・制限なし"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     # accessories & body
     piercing_prohibited:
       type: choice
       instructions: "[化粧・装飾] ピアス・イヤリング（透明ピアス含む）を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     piercing_hole_prohibited:
       type: choice
       instructions: "[化粧・装飾] ピアスを着用していなくても耳等に穴を開ける行為自体を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     accessories_prohibited:
       type: choice
       instructions: "[化粧・装飾] 指輪・ネックレス・ブレスレット等の装飾品を禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
     tattoo_prohibited:
       type: choice
       instructions: "[化粧・装飾] 刺青・タトゥーを禁止しているか"
       criteria:
+        male_only_prohibited: "男子のみ禁止"
+        female_only_prohibited: "女子のみ禁止"
         prohibited: "禁止"
         allowed: "許可"
         not_mentioned: "校則に記載なし"
+        other: "その他"
 
   phone:
     # carry_in
@@ -707,9 +908,6 @@ domains:
         - "介入なし"
         - "介入あり"
     # gender attribution
-    has_direct_gender_rules:
-      type: noul
-      instructions: "[メタ] 「男子の服装」「女子の服装」「男子は〜」「女子は〜」など、性別ごとに分けた規定を設けているか"
     has_gender_garment_mandate:
       type: noul
       instructions: "[メタ] 男子はズボン・詰襟、女子はスカート・リボンなど、性別によって特定の制服アイテムを強制しているか"
