@@ -519,13 +519,13 @@ async function findLocalD1Sqlite(): Promise<string> {
 async function main() {
   const sqlitePath = await findLocalD1Sqlite();
   const metaMap = new Map<string, KousokuMeta>();
-  for (const line of (await readFile("data/kousoku-rules.jsonl", "utf8")).split("\n")) {
+  for (const line of (await readFile("raw-data/kousoku-rules.jsonl", "utf8")).split("\n")) {
     if (!line.trim()) continue;
     const m = JSON.parse(line) as KousokuMeta;
     metaMap.set(m.code, m);
   }
   const jevRecords: Array<JevRecord> = [];
-  for (const line of (await readFile("data/jev-v3-all-1732.jsonl", "utf8")).split("\n")) {
+  for (const line of (await readFile("raw-data/jev-v3-all-1732.jsonl", "utf8")).split("\n")) {
     if (!line.trim()) continue;
     jevRecords.push(JSON.parse(line) as JevRecord);
   }
@@ -560,8 +560,23 @@ async function main() {
       assigned_at = datetime('now')
   `);
 
+  const upsertAttrDef = db.prepare(`
+    INSERT INTO attribute_definitions (key, label, category, category_label, value_type, enum_values_json, description, display_order, is_comparable)
+    VALUES (?, ?, ?, ?, 'enum', ?, ?, ?, 1)
+    ON CONFLICT(key) DO NOTHING
+  `);
+  const extraDefs: Array<[string, string, string, string, string, string, number]> = [
+    ["socks", "靴下・タイツの指定", "appearance", "服装・身だしなみ", '["allowed","restricted","required","unspecified"]', "靴下・ストッキング・タイツの色・柄・丈の指定", 31],
+    ["shoes", "靴・上履きの指定", "appearance", "服装・身だしなみ", '["allowed","restricted","required","unspecified"]', "通学靴・上履きの色・種類・指定品の規定", 32],
+    ["gender_attribution", "男女別規定の構造", "appearance", "服装・身だしなみ", '["allowed","conditional","restricted","unspecified"]', "直接男女別・性別による衣服強制・衣服連動・ジェンダーフリー選択制の区別", 25],
+    ["smartphone_sanction", "スマホ違反時の制裁", "governance", "指導・運用", '["conditional","restricted","prohibited","unspecified"]', "スマホ・携帯電話の校則違反に対する預かり・保護者引取・特別指導等", 145],
+    ["appearance_sanction", "服装・頭髪違反時の制裁", "governance", "指導・運用", '["conditional","restricted","prohibited","unspecified"]', "服装・頭髪・化粧違反に対する帰宅指導・再購入・没収・特別指導等", 150],
+    ["exam_cheating_sanction", "考査不正時の制裁", "governance", "指導・運用", '["restricted","prohibited","unspecified"]', "定期考査の不正行為に対する0点処分・停学・退学等", 155],
+  ];
+
   let importedAttrs = 0;
   const tx = db.transaction(() => {
+    for (const def of extraDefs) upsertAttrDef.run(...def);
     for (const rec of jevRecords) {
       const meta = metaMap.get(rec.schoolCode);
       const pref = rec.prefecture || meta?.prefecture || "unknown";

@@ -107,8 +107,8 @@ async function main() {
     throw new Error("TYPESAFE_API_KEY is required");
   }
 
-  const inputPath = "data/kousoku-rules.jsonl";
-  const outPath = "data/jev-v3-all-1732.jsonl";
+  const inputPath = "raw-data/kousoku-rules.jsonl";
+  const outPath = "raw-data/jev-v3-all-1732.jsonl";
   const errPath = `${outPath}.errors.jsonl`;
   const concurrency = Number(process.env.JEV_CONCURRENCY ?? "16");
   const retries = 4;

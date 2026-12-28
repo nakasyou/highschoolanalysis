@@ -64,7 +64,7 @@ function uploadSingleFileWithProgress(
 ): Promise<{ ok: boolean; error?: string }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/submissions");
+    xhr.open("POST", "/api/internal/submissions");
     xhr.upload.addEventListener("progress", (event) => {
       if (event.lengthComputable && event.total > 0) {
         onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
@@ -345,7 +345,7 @@ export default function SubmitPage({
 
     setSubmitting(true);
     try {
-      const sessionRes = await fetch("/api/submissions/session", {
+      const sessionRes = await fetch("/api/internal/submissions/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

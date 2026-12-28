@@ -5,6 +5,7 @@ import { defineConfig } from "vite-plus";
 import { voidPlugin } from "void";
 import { voidReact } from "@void/react/plugin";
 import { buildSchoolcodeParquet } from "./scripts/build-schoolcode-parquet";
+import { buildDatasetParquet } from "./scripts/build-dataset-parquet";
 
 const LRML_API_RE = /^\/api\/schools\/([A-Za-z0-9_-]+)\/lrml(?:\?.*)?$/;
 
@@ -98,6 +99,62 @@ function lrmlDataPlugin() {
 
 const VIRTUAL_PARQUET_ID = "virtual:schoolcode-parquet";
 const RESOLVED_VIRTUAL_PARQUET_ID = `\0${VIRTUAL_PARQUET_ID}`;
+const VIRTUAL_DATASET_PARQUET_ID = "virtual:dataset-parquet";
+const RESOLVED_VIRTUAL_DATASET_PARQUET_ID = `\0${VIRTUAL_DATASET_PARQUET_ID}`;
+
+const DATASET_TABLES = [
+  "schools",
+  "attribute_definitions",
+  "school_attributes",
+  "school_scores",
+  "school_clusters",
+  "rule_sources",
+] as const;
+
+function datasetParquetPlugin() {
+  let built = false;
+  async function ensureDatasetParquet() {
+    if (built) return;
+    built = true;
+    await buildDatasetParquet();
+  }
+  return {
+    name: "dataset-parquet",
+    async buildStart() {
+      await ensureDatasetParquet();
+    },
+    async configureServer() {
+      await ensureDatasetParquet();
+    },
+    resolveId(id: string) {
+      if (id === VIRTUAL_DATASET_PARQUET_ID) {
+        return RESOLVED_VIRTUAL_DATASET_PARQUET_ID;
+      }
+      return undefined;
+    },
+    async load(id: string) {
+      if (id !== RESOLVED_VIRTUAL_DATASET_PARQUET_ID) {
+        return undefined;
+      }
+      await ensureDatasetParquet();
+      const entries: Record<string, string> = {};
+      for (const name of DATASET_TABLES) {
+        const buf = await readFile(resolve("data/parquet", `${name}.parquet`));
+        entries[name] = buf.toString("base64");
+      }
+      return `const tables = ${JSON.stringify(entries)};
+export function getDatasetParquetBuffer(name) {
+  const b64 = tables[name];
+  if (!b64) throw new Error("Unknown dataset table: " + name);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+`;
+    },
+  };
+}
 
 function schoolcodeParquetPlugin() {
   let built = false;
@@ -158,6 +215,7 @@ export default defineConfig({
   plugins: [
     lrmlDataPlugin(),
     schoolcodeParquetPlugin(),
+    datasetParquetPlugin(),
     voidPlugin(),
     voidReact({ react: { compiler: true } }),
   ],

@@ -1,13 +1,5 @@
-import {
-  attributeDefinitions,
-  ruleSourceContents,
-  ruleSources,
-  schoolAttributes,
-  schoolClusters,
-  schoolScores,
-  schools,
-} from "@schema";
-import { and, asc, db, desc, eq, gte, inArray, like, lte, or, sql } from "void/db";
+import { parquetReadObjects } from "hyparquet";
+import { getDatasetParquetBuffer } from "virtual:dataset-parquet";
 import { storage } from "void/storage";
 import { findSchoolInParquet } from "./schoolcode-parquet";
 
@@ -143,385 +135,499 @@ function parseStringArray(raw: string | null | undefined): Array<string> {
   return value.filter((item): item is string => typeof item === "string");
 }
 
-export async function listAttributeDefinitions(): Promise<Array<AttributeDefinitionRow>> {
-  const rows = await db
-    .select()
-    .from(attributeDefinitions)
-    .orderBy(asc(attributeDefinitions.displayOrder), asc(attributeDefinitions.key));
+function optStr(v: unknown): string | null {
+  if (v == null) return null;
+  const s = String(v);
+  return s.length > 0 ? s : null;
+}
 
-  const hasSplitSocksShoes = rows.some((r) => r.key === "socks" || r.key === "shoes");
-  const mapped: Array<AttributeDefinitionRow> = [];
-  for (const row of rows) {
-    if (row.key === "socks_shoes" && !hasSplitSocksShoes) {
-      mapped.push(
-        {
-          key: "socks",
-          label: "靴下の指定",
-          category: row.category,
-          categoryLabel: row.categoryLabel,
-          valueType: row.valueType,
-          enumValues: ["allowed", "restricted", "unspecified"],
-          description: "靴下の色や丈・形状の指定の有無",
-          displayOrder: row.displayOrder,
-          isComparable: row.isComparable === 1,
-        },
-        {
-          key: "shoes",
-          label: "靴の指定",
-          category: row.category,
-          categoryLabel: row.categoryLabel,
-          valueType: row.valueType,
-          enumValues: ["allowed", "restricted", "required", "unspecified"],
-          description: "通学靴の指定や色・種類の制限の有無",
-          displayOrder: row.displayOrder + 5,
-          isComparable: row.isComparable === 1,
-        },
-      );
-      continue;
-    }
-    mapped.push({
-      key: row.key,
-      label: row.key === "uniform_policy" ? "制服" : row.label,
-      category: row.category,
-      categoryLabel: row.categoryLabel,
-      valueType: row.valueType,
-      enumValues: parseStringArray(row.enumValuesJson),
-      description: row.description,
-      displayOrder: row.displayOrder,
-      isComparable: row.isComparable === 1,
+function optNum(v: unknown): number | null {
+  if (v == null) return null;
+  const n = Number(v);
+  return Number.isNaN(n) ? null : n;
+}
+
+interface RawRuleSource {
+  id: number;
+  schoolId: number;
+  sourceType: string;
+  sourceUrl: string | null;
+  externalId: string | null;
+  title: string | null;
+  publishedAt: string | null;
+  modifiedAt: string | null;
+  storageKey: string | null;
+  contentHash: string | null;
+  textLength: number | null;
+  metaJson: string | null;
+  fetchedAt: string;
+}
+
+interface DatasetCache {
+  attributeDefinitions: Array<AttributeDefinitionRow>;
+  schools: Array<SchoolWithAttributes>;
+  schoolByCode: Map<string, SchoolWithAttributes>;
+  schoolById: Map<number, SchoolWithAttributes>;
+  rawSourcesBySchoolId: Map<number, Array<RawRuleSource>>;
+  totalSources: number;
+  totalAttributes: number;
+  totalScores: number;
+  rawAttrDistributions: Map<string, Record<string, number>>;
+  scoresByMetric: Map<
+    string,
+    Array<{
+      schoolId: number;
+      schoolCode: string;
+      name: string;
+      kana: string | null;
+      prefectureName: string;
+      municipality: string | null;
+      value: number;
+    }>
+  >;
+}
+
+let datasetPromise: Promise<DatasetCache> | null = null;
+
+async function readTable(
+  name: Parameters<typeof getDatasetParquetBuffer>[0],
+): Promise<Array<Record<string, unknown>>> {
+  const buf = getDatasetParquetBuffer(name);
+  return parquetReadObjects({ file: buf });
+}
+
+async function loadDataset(): Promise<DatasetCache> {
+  if (datasetPromise) return datasetPromise;
+  datasetPromise = (async () => {
+    const [rawSchools, rawAttrDefs, rawAttrs, rawScores, rawClusters, rawSources] =
+      await Promise.all([
+        readTable("schools"),
+        readTable("attribute_definitions"),
+        readTable("school_attributes"),
+        readTable("school_scores"),
+        readTable("school_clusters"),
+        readTable("rule_sources"),
+      ]);
+
+    // Attribute definitions
+    const sortedDefs = [...rawAttrDefs].sort((a, b) => {
+      const diff = Number(a.display_order ?? 0) - Number(b.display_order ?? 0);
+      return diff !== 0 ? diff : String(a.key ?? "").localeCompare(String(b.key ?? ""));
     });
-  }
-  return mapped;
+    const hasSplitSocksShoes = sortedDefs.some((r) => r.key === "socks" || r.key === "shoes");
+    const attributeDefinitions: Array<AttributeDefinitionRow> = [];
+    for (const row of sortedDefs) {
+      const key = String(row.key ?? "");
+      const category = String(row.category ?? "");
+      const categoryLabel = String(row.category_label ?? "");
+      const valueType = String(row.value_type ?? "enum");
+      const displayOrder = Number(row.display_order ?? 0);
+      const isComparable = Number(row.is_comparable ?? 1) === 1;
+      if (key === "socks_shoes" && !hasSplitSocksShoes) {
+        attributeDefinitions.push(
+          {
+            key: "socks",
+            label: "靴下の指定",
+            category,
+            categoryLabel,
+            valueType,
+            enumValues: ["allowed", "restricted", "unspecified"],
+            description: "靴下の色や丈・形状の指定の有無",
+            displayOrder,
+            isComparable,
+          },
+          {
+            key: "shoes",
+            label: "靴の指定",
+            category,
+            categoryLabel,
+            valueType,
+            enumValues: ["allowed", "restricted", "required", "unspecified"],
+            description: "通学靴の指定や色・種類の制限の有無",
+            displayOrder: displayOrder + 5,
+            isComparable,
+          },
+        );
+        continue;
+      }
+      attributeDefinitions.push({
+        key,
+        label: key === "uniform_policy" ? "制服" : String(row.label ?? ""),
+        category,
+        categoryLabel,
+        valueType,
+        enumValues: parseStringArray(optStr(row.enum_values_json)),
+        description: optStr(row.description),
+        displayOrder,
+        isComparable,
+      });
+    }
+
+    // Rule sources
+    const sourceById = new Map<number, RawRuleSource>();
+    const rawSourcesBySchoolId = new Map<number, Array<RawRuleSource>>();
+    const sourcesBySchool = new Map<number, Array<CitationSource>>();
+    for (const r of rawSources) {
+      const src: RawRuleSource = {
+        id: Number(r.id),
+        schoolId: Number(r.school_id),
+        sourceType: String(r.source_type ?? ""),
+        sourceUrl: optStr(r.source_url),
+        externalId: optStr(r.external_id),
+        title: optStr(r.title),
+        publishedAt: optStr(r.published_at),
+        modifiedAt: optStr(r.modified_at),
+        storageKey: optStr(r.storage_key),
+        contentHash: optStr(r.content_hash),
+        textLength: optNum(r.text_length),
+        metaJson: optStr(r.meta_json),
+        fetchedAt: String(r.fetched_at ?? ""),
+      };
+      sourceById.set(src.id, src);
+      const rawList = rawSourcesBySchoolId.get(src.schoolId) ?? [];
+      rawList.push(src);
+      rawSourcesBySchoolId.set(src.schoolId, rawList);
+    }
+    for (const [schoolId, list] of rawSourcesBySchoolId.entries()) {
+      list.sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt));
+      sourcesBySchool.set(
+        schoolId,
+        list.map((src) => ({
+          id: src.id,
+          sourceType: src.sourceType,
+          sourceUrl: src.sourceUrl,
+          title: src.title,
+          publishedAt: src.publishedAt,
+          modifiedAt: src.modifiedAt,
+          fetchedAt: src.fetchedAt,
+          textLength: src.textLength,
+        })),
+      );
+    }
+
+    // School attributes
+    const attrsBySchool = new Map<number, Record<string, StructuredAttributeItem>>();
+    const rawAttrDistributions = new Map<string, Record<string, number>>();
+    for (const r of rawAttrs) {
+      const schoolId = Number(r.school_id);
+      const attributeKey = String(r.attribute_key ?? "");
+      const normalizedValue = String(r.normalized_value ?? "");
+      const sourceId = optNum(r.source_id);
+      const linkedSource = sourceId != null ? sourceById.get(sourceId) : undefined;
+      const record = attrsBySchool.get(schoolId) ?? {};
+      record[attributeKey] = {
+        key: attributeKey,
+        normalizedValue,
+        displayValue: String(r.display_value ?? ""),
+        detailSummary: optStr(r.detail_summary),
+        genderScope: String(r.gender_scope ?? "all"),
+        confidence: String(r.confidence ?? "verified"),
+        sourceId,
+        sourceUrl: linkedSource?.sourceUrl ?? null,
+        sourceType: linkedSource?.sourceType ?? null,
+        updatedAt: String(r.updated_at ?? ""),
+      };
+      attrsBySchool.set(schoolId, record);
+
+      const dist = rawAttrDistributions.get(attributeKey) ?? {};
+      dist[normalizedValue] = (dist[normalizedValue] ?? 0) + 1;
+      rawAttrDistributions.set(attributeKey, dist);
+    }
+
+    // Legacy socks_shoes split & smartphone normalization
+    for (const record of attrsBySchool.values()) {
+      const legacy = record.socks_shoes;
+      if (legacy && !record.socks && !record.shoes) {
+        const parts = [legacy.displayValue, ...(legacy.detailSummary?.split(" / ") ?? [])].filter(
+          Boolean,
+        );
+        const socksParts = parts.filter((p) => p.includes("靴下") && !p.includes("自由"));
+        const shoesParts = parts.filter(
+          (p) => p.includes("靴") && !p.includes("靴下") && !p.includes("自由"),
+        );
+        const shoesFree = parts.some(
+          (p) => p.includes("通学靴自由") || (p.includes("靴") && p.includes("自由")),
+        );
+        const socksFree = parts.some((p) => p.includes("靴下") && p.includes("自由"));
+
+        if (socksParts.length > 0) {
+          record.socks = {
+            ...legacy,
+            key: "socks",
+            normalizedValue: "restricted",
+            displayValue: socksParts[0] ?? "指定あり",
+            detailSummary: socksParts.length > 1 ? socksParts.slice(1).join(" / ") : null,
+          };
+        } else if (socksFree || (legacy.normalizedValue === "allowed" && !shoesFree)) {
+          record.socks = {
+            ...legacy,
+            key: "socks",
+            normalizedValue: "allowed",
+            displayValue: "指定なし",
+            detailSummary: null,
+          };
+        }
+
+        if (shoesParts.length > 0) {
+          record.shoes = {
+            ...legacy,
+            key: "shoes",
+            normalizedValue: shoesParts.some((p) => p.includes("指定通学靴"))
+              ? "required"
+              : "restricted",
+            displayValue: shoesParts[0] ?? "指定あり",
+            detailSummary: shoesParts.length > 1 ? shoesParts.slice(1).join(" / ") : null,
+          };
+        } else if (shoesFree || legacy.normalizedValue === "allowed") {
+          record.shoes = {
+            ...legacy,
+            key: "shoes",
+            normalizedValue: "allowed",
+            displayValue: "指定なし",
+            detailSummary: null,
+          };
+        }
+      }
+
+      const phone = record.smartphone;
+      if (
+        phone &&
+        phone.normalizedValue === "allowed" &&
+        phone.detailSummary &&
+        /(禁止|義務|朝預け|保管|制限)/.test(phone.detailSummary)
+      ) {
+        record.smartphone = {
+          ...phone,
+          normalizedValue: "restricted",
+          displayValue: "校内使用に制限あり",
+        };
+      }
+    }
+
+    // Scores
+    const scoresBySchool = new Map<number, Array<SchoolScoreItem>>();
+    for (const r of rawScores) {
+      const schoolId = Number(r.school_id);
+      const list = scoresBySchool.get(schoolId) ?? [];
+      list.push({
+        metric: String(r.metric ?? ""),
+        version: String(r.version ?? ""),
+        value: Number(r.value ?? 0),
+        details: parseJsonValue(optStr(r.details_json)),
+        computedAt: String(r.computed_at ?? ""),
+      });
+      scoresBySchool.set(schoolId, list);
+    }
+
+    // Clusters
+    const clustersBySchool = new Map<number, Array<SchoolClusterItem>>();
+    for (const r of rawClusters) {
+      const schoolId = Number(r.school_id);
+      const list = clustersBySchool.get(schoolId) ?? [];
+      list.push({
+        modelVersion: String(r.model_version ?? ""),
+        clusterId: String(r.cluster_id ?? ""),
+        clusterName: optStr(r.cluster_name),
+        labels: parseStringArray(optStr(r.labels_json)),
+        confidence: optNum(r.confidence),
+        assignedAt: String(r.assigned_at ?? ""),
+      });
+      clustersBySchool.set(schoolId, list);
+    }
+
+    // Schools
+    const hydratedSchools: Array<SchoolWithAttributes> = rawSchools
+      .map((r) => {
+        const id = Number(r.id);
+        return {
+          id,
+          schoolCode: String(r.school_code ?? ""),
+          name: String(r.name ?? ""),
+          kana: optStr(r.kana),
+          prefecture: String(r.prefecture ?? ""),
+          prefectureName: String(r.prefecture_name ?? ""),
+          municipality: optStr(r.municipality),
+          ownerType: String(r.owner_type ?? "public"),
+          genderType: String(r.gender_type ?? "coeducational"),
+          minkouId: optNum(r.minkou_id),
+          kousokuUrl: optStr(r.kousoku_url),
+          minkouUrl: optStr(r.minkou_url),
+          attributes: attrsBySchool.get(id) ?? {},
+          citations: sourcesBySchool.get(id) ?? [],
+          scores: scoresBySchool.get(id) ?? [],
+          clusters: clustersBySchool.get(id) ?? [],
+        };
+      })
+      .sort((a, b) => {
+        const p = a.prefecture.localeCompare(b.prefecture);
+        return p !== 0 ? p : a.name.localeCompare(b.name);
+      });
+
+    const schoolByCode = new Map<string, SchoolWithAttributes>();
+    const schoolById = new Map<number, SchoolWithAttributes>();
+    for (const s of hydratedSchools) {
+      schoolByCode.set(s.schoolCode.toUpperCase(), s);
+      schoolById.set(s.id, s);
+    }
+
+    // Pre-ranked scores by metric
+    const scoresByMetric = new Map<
+      string,
+      Array<{
+        schoolId: number;
+        schoolCode: string;
+        name: string;
+        kana: string | null;
+        prefectureName: string;
+        municipality: string | null;
+        value: number;
+      }>
+    >();
+    for (const s of hydratedSchools) {
+      for (const sc of s.scores) {
+        const list = scoresByMetric.get(sc.metric) ?? [];
+        list.push({
+          schoolId: s.id,
+          schoolCode: s.schoolCode,
+          name: s.name,
+          kana: s.kana,
+          prefectureName: s.prefectureName,
+          municipality: s.municipality,
+          value: sc.value,
+        });
+        scoresByMetric.set(sc.metric, list);
+      }
+    }
+    for (const list of scoresByMetric.values()) {
+      list.sort((a, b) => {
+        const diff = b.value - a.value;
+        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+      });
+    }
+
+    return {
+      attributeDefinitions,
+      schools: hydratedSchools,
+      schoolByCode,
+      schoolById,
+      rawSourcesBySchoolId,
+      totalSources: rawSources.length,
+      totalAttributes: rawAttrs.length,
+      totalScores: rawScores.length,
+      rawAttrDistributions,
+      scoresByMetric,
+    };
+  })();
+  return datasetPromise;
+}
+
+function matchesQuery(
+  item: {
+    name: string;
+    kana: string | null;
+    schoolCode: string;
+    prefectureName: string;
+    municipality: string | null;
+  },
+  qLower: string,
+): boolean {
+  return (
+    item.name.toLowerCase().includes(qLower) ||
+    (item.kana?.toLowerCase().includes(qLower) ?? false) ||
+    item.schoolCode.toLowerCase().includes(qLower) ||
+    item.prefectureName.toLowerCase().includes(qLower) ||
+    (item.municipality?.toLowerCase().includes(qLower) ?? false)
+  );
+}
+
+export async function listAttributeDefinitions(): Promise<Array<AttributeDefinitionRow>> {
+  const ds = await loadDataset();
+  return ds.attributeDefinitions;
 }
 
 export async function listPrefectureSummary(): Promise<
   Array<{ slug: string; name: string; count: number }>
 > {
-  const rows = await db
-    .select({
-      slug: schools.prefecture,
-      name: schools.prefectureName,
-    })
-    .from(schools)
-    .orderBy(asc(schools.prefecture));
-
+  const ds = await loadDataset();
   const map = new Map<string, { slug: string; name: string; count: number }>();
-  for (const r of rows) {
-    const existing = map.get(r.slug);
+  for (const s of ds.schools) {
+    const existing = map.get(s.prefecture);
     if (existing) {
       existing.count += 1;
     } else {
-      map.set(r.slug, { slug: r.slug, name: r.name, count: 1 });
+      map.set(s.prefecture, { slug: s.prefecture, name: s.prefectureName, count: 1 });
     }
   }
   return [...map.values()];
 }
 
-function chunkArray<T>(items: Array<T>, size: number): Array<Array<T>> {
-  const chunks: Array<Array<T>> = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
-  }
-  return chunks;
-}
-
-async function hydrateSchools(
-  schoolRows: Array<typeof schools.$inferSelect>,
-): Promise<Array<SchoolWithAttributes>> {
-  if (schoolRows.length === 0) {
-    return [];
-  }
-  const idChunks = chunkArray(
-    schoolRows.map((s) => s.id),
-    80,
-  );
-
-  const [attrChunks, sourceChunks, scoreChunks, clusterChunks] = await Promise.all([
-    Promise.all(
-      idChunks.map((ids) =>
-        db.select().from(schoolAttributes).where(inArray(schoolAttributes.schoolId, ids)),
-      ),
-    ),
-    Promise.all(
-      idChunks.map((ids) =>
-        db
-          .select({
-            id: ruleSources.id,
-            schoolId: ruleSources.schoolId,
-            sourceType: ruleSources.sourceType,
-            sourceUrl: ruleSources.sourceUrl,
-            title: ruleSources.title,
-            publishedAt: ruleSources.publishedAt,
-            modifiedAt: ruleSources.modifiedAt,
-            fetchedAt: ruleSources.fetchedAt,
-            textLength: ruleSources.textLength,
-          })
-          .from(ruleSources)
-          .where(inArray(ruleSources.schoolId, ids))
-          .orderBy(desc(ruleSources.fetchedAt)),
-      ),
-    ),
-    Promise.all(
-      idChunks.map((ids) =>
-        db.select().from(schoolScores).where(inArray(schoolScores.schoolId, ids)),
-      ),
-    ),
-    Promise.all(
-      idChunks.map((ids) =>
-        db.select().from(schoolClusters).where(inArray(schoolClusters.schoolId, ids)),
-      ),
-    ),
-  ]);
-
-  const attrRows = attrChunks.flat();
-  const sourceRows = sourceChunks.flat();
-  const scoreRows = scoreChunks.flat();
-  const clusterRows = clusterChunks.flat();
-
-  const sourceById = new Map(sourceRows.map((src) => [src.id, src]));
-  const sourcesBySchool = new Map<number, Array<CitationSource>>();
-  for (const src of sourceRows) {
-    const list = sourcesBySchool.get(src.schoolId) ?? [];
-    list.push({
-      id: src.id,
-      sourceType: src.sourceType,
-      sourceUrl: src.sourceUrl,
-      title: src.title,
-      publishedAt: src.publishedAt,
-      modifiedAt: src.modifiedAt,
-      fetchedAt: src.fetchedAt,
-      textLength: src.textLength,
-    });
-    sourcesBySchool.set(src.schoolId, list);
-  }
-
-  const attrsBySchool = new Map<number, Record<string, StructuredAttributeItem>>();
-  for (const attr of attrRows) {
-    const record = attrsBySchool.get(attr.schoolId) ?? {};
-    const linkedSource = attr.sourceId ? sourceById.get(attr.sourceId) : undefined;
-    record[attr.attributeKey] = {
-      key: attr.attributeKey,
-      normalizedValue: attr.normalizedValue,
-      displayValue: attr.displayValue,
-      detailSummary: attr.detailSummary,
-      genderScope: attr.genderScope,
-      confidence: attr.confidence,
-      sourceId: attr.sourceId,
-      sourceUrl: linkedSource?.sourceUrl ?? null,
-      sourceType: linkedSource?.sourceType ?? null,
-      updatedAt: attr.updatedAt,
-    };
-    attrsBySchool.set(attr.schoolId, record);
-  }
-
-  for (const record of attrsBySchool.values()) {
-    const legacy = record.socks_shoes;
-    if (!legacy || record.socks || record.shoes) {
-      continue;
-    }
-    const parts = [legacy.displayValue, ...(legacy.detailSummary?.split(" / ") ?? [])].filter(
-      Boolean,
-    );
-    const socksParts = parts.filter((p) => p.includes("靴下") && !p.includes("自由"));
-    const shoesParts = parts.filter(
-      (p) => p.includes("靴") && !p.includes("靴下") && !p.includes("自由"),
-    );
-    const shoesFree = parts.some(
-      (p) => p.includes("通学靴自由") || (p.includes("靴") && p.includes("自由")),
-    );
-    const socksFree = parts.some((p) => p.includes("靴下") && p.includes("自由"));
-
-    if (socksParts.length > 0) {
-      record.socks = {
-        ...legacy,
-        key: "socks",
-        normalizedValue: "restricted",
-        displayValue: socksParts[0] ?? "指定あり",
-        detailSummary: socksParts.length > 1 ? socksParts.slice(1).join(" / ") : null,
-      };
-    } else if (socksFree || (legacy.normalizedValue === "allowed" && !shoesFree)) {
-      record.socks = {
-        ...legacy,
-        key: "socks",
-        normalizedValue: "allowed",
-        displayValue: "指定なし",
-        detailSummary: null,
-      };
-    }
-
-    if (shoesParts.length > 0) {
-      record.shoes = {
-        ...legacy,
-        key: "shoes",
-        normalizedValue: shoesParts.some((p) => p.includes("指定通学靴"))
-          ? "required"
-          : "restricted",
-        displayValue: shoesParts[0] ?? "指定あり",
-        detailSummary: shoesParts.length > 1 ? shoesParts.slice(1).join(" / ") : null,
-      };
-    } else if (shoesFree || legacy.normalizedValue === "allowed") {
-      record.shoes = {
-        ...legacy,
-        key: "shoes",
-        normalizedValue: "allowed",
-        displayValue: "指定なし",
-        detailSummary: null,
-      };
-    }
-  }
-
-  for (const record of attrsBySchool.values()) {
-    const phone = record.smartphone;
-    if (
-      phone &&
-      phone.normalizedValue === "allowed" &&
-      phone.detailSummary &&
-      /(禁止|義務|朝預け|保管|制限)/.test(phone.detailSummary)
-    ) {
-      record.smartphone = {
-        ...phone,
-        normalizedValue: "restricted",
-        displayValue: "校内使用に制限あり",
-      };
-    }
-  }
-
-  const scoresBySchool = new Map<number, Array<SchoolScoreItem>>();
-  for (const s of scoreRows) {
-    const list = scoresBySchool.get(s.schoolId) ?? [];
-    list.push({
-      metric: s.metric,
-      version: s.version,
-      value: s.value,
-      details: parseJsonValue(s.detailsJson),
-      computedAt: s.computedAt,
-    });
-    scoresBySchool.set(s.schoolId, list);
-  }
-
-  const clustersBySchool = new Map<number, Array<SchoolClusterItem>>();
-  for (const cl of clusterRows) {
-    const list = clustersBySchool.get(cl.schoolId) ?? [];
-    list.push({
-      modelVersion: cl.modelVersion,
-      clusterId: cl.clusterId,
-      clusterName: cl.clusterName,
-      labels: parseStringArray(cl.labelsJson),
-      confidence: cl.confidence,
-      assignedAt: cl.assignedAt,
-    });
-    clustersBySchool.set(cl.schoolId, list);
-  }
-
-  return schoolRows.map((s) => ({
-    id: s.id,
-    schoolCode: s.schoolCode,
-    name: s.name,
-    kana: s.kana,
-    prefecture: s.prefecture,
-    prefectureName: s.prefectureName,
-    municipality: s.municipality,
-    ownerType: s.ownerType,
-    genderType: s.genderType,
-    minkouId: s.minkouId,
-    kousokuUrl: s.kousokuUrl,
-    minkouUrl: s.minkouUrl,
-    attributes: attrsBySchool.get(s.id) ?? {},
-    citations: sourcesBySchool.get(s.id) ?? [],
-    scores: scoresBySchool.get(s.id) ?? [],
-    clusters: clustersBySchool.get(s.id) ?? [],
-  }));
-}
-
 export async function listSchools(
   filter: SchoolListFilter = {},
 ): Promise<Array<SchoolWithAttributes>> {
-  const conditions = [];
+  const ds = await loadDataset();
+  let items = ds.schools;
 
   if (filter.prefecture && filter.prefecture !== "all") {
-    conditions.push(eq(schools.prefecture, filter.prefecture.toLowerCase()));
+    const pref = filter.prefecture.toLowerCase();
+    items = items.filter((s) => s.prefecture === pref);
   }
 
   if (filter.codes && filter.codes.length > 0) {
-    const upperCodes = filter.codes.map((c) => c.trim().toUpperCase()).filter(Boolean);
-    if (upperCodes.length > 0) {
-      conditions.push(inArray(schools.schoolCode, upperCodes));
+    const codeSet = new Set(filter.codes.map((c) => c.trim().toUpperCase()).filter(Boolean));
+    if (codeSet.size > 0) {
+      items = items.filter((s) => codeSet.has(s.schoolCode.toUpperCase()));
     }
   }
 
   if (filter.q && filter.q.trim()) {
-    const pattern = `%${filter.q.trim()}%`;
-    conditions.push(
-      or(
-        like(schools.name, pattern),
-        like(schools.kana, pattern),
-        like(schools.schoolCode, pattern),
-        like(schools.prefectureName, pattern),
-        like(schools.municipality, pattern),
+    const qLower = filter.q.trim().toLowerCase();
+    items = items.filter((s) => matchesQuery(s, qLower));
+  }
+
+  if (filter.attrKey && filter.attrKey !== "all") {
+    const key = filter.attrKey;
+    const val = filter.attrValue && filter.attrValue !== "all" ? filter.attrValue : null;
+    items = items.filter((s) => {
+      const attr = s.attributes[key];
+      if (!attr) return false;
+      return val === null || attr.normalizedValue === val;
+    });
+  }
+
+  if (filter.metric) {
+    const metric = filter.metric;
+    const min =
+      typeof filter.minScore === "number" && !Number.isNaN(filter.minScore)
+        ? filter.minScore
+        : null;
+    const max =
+      typeof filter.maxScore === "number" && !Number.isNaN(filter.maxScore)
+        ? filter.maxScore
+        : null;
+    items = items.filter((s) =>
+      s.scores.some(
+        (sc) =>
+          sc.metric === metric &&
+          (min === null || sc.value >= min) &&
+          (max === null || sc.value <= max),
       ),
     );
   }
 
-  // 属性フィルタ: attributeKey (+ 任意で normalizedValue)
-  if (filter.attrKey && filter.attrKey !== "all") {
-    const attrConds = [eq(schoolAttributes.attributeKey, filter.attrKey)];
-    if (filter.attrValue && filter.attrValue !== "all") {
-      attrConds.push(eq(schoolAttributes.normalizedValue, filter.attrValue));
-    }
-    const matchingAttrs = await db
-      .select({ schoolId: schoolAttributes.schoolId })
-      .from(schoolAttributes)
-      .where(and(...attrConds));
-
-    const matchedIds = [...new Set(matchingAttrs.map((r) => r.schoolId))];
-    if (matchedIds.length === 0) {
-      return [];
-    }
-    conditions.push(inArray(schools.id, matchedIds));
-  }
-
-  // 将来拡張: metric + minScore / maxScore 範囲フィルタ
-  if (filter.metric) {
-    const scoreConds = [eq(schoolScores.metric, filter.metric)];
-    if (typeof filter.minScore === "number" && !Number.isNaN(filter.minScore)) {
-      scoreConds.push(gte(schoolScores.value, filter.minScore));
-    }
-    if (typeof filter.maxScore === "number" && !Number.isNaN(filter.maxScore)) {
-      scoreConds.push(lte(schoolScores.value, filter.maxScore));
-    }
-    const matchingScores = await db
-      .select({ schoolId: schoolScores.schoolId })
-      .from(schoolScores)
-      .where(and(...scoreConds));
-
-    const matchedIds = [...new Set(matchingScores.map((r) => r.schoolId))];
-    if (matchedIds.length === 0) {
-      return [];
-    }
-    conditions.push(inArray(schools.id, matchedIds));
-  }
-
   const limit = Math.min(Math.max(filter.limit ?? 100, 1), 200);
   const offset = Math.max(filter.offset ?? 0, 0);
+  const sliced = items.slice(offset, offset + limit);
 
-  const query = db
-    .select()
-    .from(schools)
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(asc(schools.prefecture), asc(schools.name))
-    .limit(limit)
-    .offset(offset);
-
-  const rows = await query;
-  const hydrated = await hydrateSchools(rows);
-
-  // codes 指定時はリクエスト順を維持
   if (filter.codes && filter.codes.length > 0) {
     const order = new Map(filter.codes.map((c, idx) => [c.trim().toUpperCase(), idx]));
-    hydrated.sort((a, b) => (order.get(a.schoolCode) ?? 999) - (order.get(b.schoolCode) ?? 999));
+    sliced.sort(
+      (a, b) =>
+        (order.get(a.schoolCode.toUpperCase()) ?? 999) -
+        (order.get(b.schoolCode.toUpperCase()) ?? 999),
+    );
   }
 
-  return hydrated;
+  return sliced;
 }
 
 export async function getSchoolByCode(code: string): Promise<SchoolWithAttributes | null> {
@@ -530,12 +636,8 @@ export async function getSchoolByCode(code: string): Promise<SchoolWithAttribute
     return null;
   }
 
-  const [parquetSchool, rows] = await Promise.all([
-    findSchoolInParquet(normalized),
-    db.select().from(schools).where(eq(schools.schoolCode, normalized)).limit(1),
-  ]);
-
-  const [hydrated] = rows.length > 0 ? await hydrateSchools(rows) : [];
+  const [parquetSchool, ds] = await Promise.all([findSchoolInParquet(normalized), loadDataset()]);
+  const hydrated = ds.schoolByCode.get(normalized);
 
   if (parquetSchool) {
     return {
@@ -581,46 +683,22 @@ export interface RawSchoolSourceRecord {
   sections: unknown;
 }
 
-/**
- * 原文ソース取得 API 用 (UI には表示せず API からのみ返す)。
- * R2 (void/storage) に保存されている場合は R2 から読み取り、
- * 未保存の場合は DB 側の rule_source_contents にフォールバックする。
- */
 export async function getSchoolSourcesWithText(code: string): Promise<{
   schoolCode: string;
   schoolName: string;
   sources: Array<RawSchoolSourceRecord>;
 } | null> {
   const normalized = code.trim().toUpperCase();
-  const [school] = await db
-    .select()
-    .from(schools)
-    .where(eq(schools.schoolCode, normalized))
-    .limit(1);
+  const ds = await loadDataset();
+  const school = ds.schoolByCode.get(normalized);
   if (!school) {
     return null;
   }
 
-  const sourceRows = await db
-    .select()
-    .from(ruleSources)
-    .where(eq(ruleSources.schoolId, school.id))
-    .orderBy(desc(ruleSources.fetchedAt));
-
+  const sourceRows = ds.rawSourcesBySchoolId.get(school.id) ?? [];
   if (sourceRows.length === 0) {
     return { schoolCode: school.schoolCode, schoolName: school.name, sources: [] };
   }
-
-  const contentRows = await db
-    .select()
-    .from(ruleSourceContents)
-    .where(
-      inArray(
-        ruleSourceContents.sourceId,
-        sourceRows.map((s) => s.id),
-      ),
-    );
-  const contentBySourceId = new Map(contentRows.map((c) => [c.sourceId, c]));
 
   const results: Array<RawSchoolSourceRecord> = [];
   for (const src of sourceRows) {
@@ -641,14 +719,6 @@ export async function getSchoolSourcesWithText(code: string): Promise<{
         } else {
           fullText = raw;
         }
-      }
-    }
-
-    if (fullText === null) {
-      const dbContent = contentBySourceId.get(src.id);
-      if (dbContent) {
-        fullText = dbContent.fullText;
-        sections = parseJsonValue(dbContent.sectionsJson);
       }
     }
 
@@ -698,48 +768,25 @@ export async function listScoreRanking(params: {
   limit?: number;
   offset?: number;
 }): Promise<ScoreRankingPage> {
+  const ds = await loadDataset();
   const limit = Math.min(Math.max(params.limit ?? 50, 1), 200);
   const offset = Math.max(params.offset ?? 0, 0);
 
-  const conditions = [eq(schoolScores.metric, params.metric)];
+  let ranked = ds.scoresByMetric.get(params.metric) ?? [];
   const trimmedQ = params.q?.trim();
   if (trimmedQ) {
-    const pattern = `%${trimmedQ}%`;
-    const searchCond = or(
-      like(schools.name, pattern),
-      like(schools.kana, pattern),
-      like(schools.schoolCode, pattern),
-      like(schools.prefectureName, pattern),
-      like(schools.municipality, pattern),
-    );
-    if (searchCond) {
-      conditions.push(searchCond);
-    }
+    const qLower = trimmedQ.toLowerCase();
+    ranked = ranked.filter((item) => matchesQuery(item, qLower));
   }
-  const whereClause = and(...conditions);
 
-  const [countRows, rows] = await Promise.all([
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(schoolScores)
-      .innerJoin(schools, eq(schoolScores.schoolId, schools.id))
-      .where(whereClause),
-    db
-      .select({
-        schoolCode: schools.schoolCode,
-        name: schools.name,
-        prefectureName: schools.prefectureName,
-        value: schoolScores.value,
-      })
-      .from(schoolScores)
-      .innerJoin(schools, eq(schoolScores.schoolId, schools.id))
-      .where(whereClause)
-      .orderBy(desc(schoolScores.value), asc(schools.name))
-      .limit(limit)
-      .offset(offset),
-  ]);
+  const total = ranked.length;
+  const rows = ranked.slice(offset, offset + limit).map((r) => ({
+    schoolCode: r.schoolCode,
+    name: r.name,
+    prefectureName: r.prefectureName,
+    value: r.value,
+  }));
 
-  const total = Number(countRows[0]?.count ?? 0);
   return {
     metric: params.metric,
     total,
@@ -767,47 +814,26 @@ export async function searchScoreRanking(params: {
   if (!trimmedQ) {
     return [];
   }
+  const ds = await loadDataset();
   const limit = Math.min(Math.max(params.limit ?? 8, 1), 20);
-  const pattern = `%${trimmedQ}%`;
+  const qLower = trimmedQ.toLowerCase();
+  const ranked = ds.scoresByMetric.get(params.metric) ?? [];
 
-  const rows = await db.all<{
-    schoolCode: string;
-    name: string;
-    prefectureName: string;
-    value: number;
-    rank: number;
-  }>(sql`
-    WITH ranked AS (
-      SELECT
-        ${schools.schoolCode} AS schoolCode,
-        ${schools.name} AS name,
-        ${schools.kana} AS kana,
-        ${schools.prefectureName} AS prefectureName,
-        ${schools.municipality} AS municipality,
-        ${schoolScores.value} AS value,
-        ROW_NUMBER() OVER (ORDER BY ${schoolScores.value} DESC, ${schools.name} ASC) - 1 AS rank
-      FROM ${schoolScores}
-      INNER JOIN ${schools} ON ${schoolScores.schoolId} = ${schools.id}
-      WHERE ${schoolScores.metric} = ${params.metric}
-    )
-    SELECT schoolCode, name, prefectureName, value, rank
-    FROM ranked
-    WHERE name LIKE ${pattern}
-       OR kana LIKE ${pattern}
-       OR schoolCode LIKE ${pattern}
-       OR prefectureName LIKE ${pattern}
-       OR municipality LIKE ${pattern}
-    ORDER BY rank ASC
-    LIMIT ${limit}
-  `);
-
-  return rows.map((r) => ({
-    schoolCode: String(r.schoolCode),
-    name: String(r.name),
-    prefectureName: String(r.prefectureName),
-    value: Number(r.value),
-    rank: Number(r.rank),
-  }));
+  const matches: Array<ScoreSuggestionItem> = [];
+  for (let i = 0; i < ranked.length; i++) {
+    const r = ranked[i]!;
+    if (matchesQuery(r, qLower)) {
+      matches.push({
+        schoolCode: r.schoolCode,
+        name: r.name,
+        prefectureName: r.prefectureName,
+        value: r.value,
+        rank: i,
+      });
+      if (matches.length >= limit) break;
+    }
+  }
+  return matches;
 }
 
 export interface AttributeDistributionItem {
@@ -831,77 +857,53 @@ export interface DatabaseStats {
 }
 
 export async function getDatabaseStats(): Promise<DatabaseStats> {
-  const [
-    schoolCountRows,
-    prefCountRows,
-    sourceCountRows,
-    attrCountRows,
-    attrDefRows,
-    scoreCountRows,
-    metricStatsRows,
-    attrDistRows,
-  ] = await Promise.all([
-    db.select({ count: sql<number>`count(*)` }).from(schools),
-    db.select({ count: sql<number>`count(distinct ${schools.prefecture})` }).from(schools),
-    db.select({ count: sql<number>`count(*)` }).from(ruleSources),
-    db.select({ count: sql<number>`count(*)` }).from(schoolAttributes),
-    listAttributeDefinitions(),
-    db.select({ count: sql<number>`count(*)` }).from(schoolScores),
-    db
-      .select({
-        metric: schoolScores.metric,
-        count: sql<number>`count(*)`,
-        avg: sql<number>`avg(${schoolScores.value})`,
-        min: sql<number>`min(${schoolScores.value})`,
-        max: sql<number>`max(${schoolScores.value})`,
-      })
-      .from(schoolScores)
-      .groupBy(schoolScores.metric)
-      .orderBy(asc(schoolScores.metric)),
-    db
-      .select({
-        attributeKey: schoolAttributes.attributeKey,
-        normalizedValue: schoolAttributes.normalizedValue,
-        count: sql<number>`count(*)`,
-      })
-      .from(schoolAttributes)
-      .groupBy(schoolAttributes.attributeKey, schoolAttributes.normalizedValue),
-  ]);
+  const ds = await loadDataset();
+  const prefSet = new Set(ds.schools.map((s) => s.prefecture));
 
-  const distMap = new Map<string, Record<string, number>>();
-  for (const row of attrDistRows) {
-    const counts = distMap.get(row.attributeKey) ?? {};
-    counts[row.normalizedValue] = Number(row.count);
-    distMap.set(row.attributeKey, counts);
-  }
+  const availableMetrics = [...ds.scoresByMetric.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([metric, list]) => {
+      let sum = 0;
+      let min = Infinity;
+      let max = -Infinity;
+      for (const item of list) {
+        sum += item.value;
+        if (item.value < min) min = item.value;
+        if (item.value > max) max = item.value;
+      }
+      const count = list.length;
+      return {
+        metric,
+        count,
+        avg: count > 0 ? Number((sum / count).toFixed(2)) : 0,
+        min: count > 0 ? min : 0,
+        max: count > 0 ? max : 0,
+      };
+    });
 
-  const attributeDistributions: Array<AttributeDistributionItem> = attrDefRows.map((def) => {
-    const counts = distMap.get(def.key) ?? {};
-    const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-    return {
-      key: def.key,
-      label: def.label,
-      category: def.category,
-      categoryLabel: def.categoryLabel,
-      counts,
-      total,
-    };
-  });
+  const attributeDistributions: Array<AttributeDistributionItem> = ds.attributeDefinitions.map(
+    (def) => {
+      const counts = ds.rawAttrDistributions.get(def.key) ?? {};
+      const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+      return {
+        key: def.key,
+        label: def.label,
+        category: def.category,
+        categoryLabel: def.categoryLabel,
+        counts,
+        total,
+      };
+    },
+  );
 
   return {
-    totalSchools: Number(schoolCountRows[0]?.count ?? 0),
-    totalPrefectures: Number(prefCountRows[0]?.count ?? 0),
-    totalSources: Number(sourceCountRows[0]?.count ?? 0),
-    totalAttributes: Number(attrCountRows[0]?.count ?? 0),
-    totalAttributeDefinitions: attrDefRows.length,
-    totalScores: Number(scoreCountRows[0]?.count ?? 0),
-    availableMetrics: metricStatsRows.map((m) => ({
-      metric: m.metric,
-      count: Number(m.count),
-      avg: Number(Number(m.avg ?? 0).toFixed(2)),
-      min: Number(m.min ?? 0),
-      max: Number(m.max ?? 0),
-    })),
+    totalSchools: ds.schools.length,
+    totalPrefectures: prefSet.size,
+    totalSources: ds.totalSources,
+    totalAttributes: ds.totalAttributes,
+    totalAttributeDefinitions: ds.attributeDefinitions.length,
+    totalScores: ds.totalScores,
+    availableMetrics,
     attributeDistributions,
   };
 }
@@ -946,7 +948,7 @@ export async function compareSchoolsByCodes(codes: Array<string>): Promise<Compa
     if (school) {
       resolved.push(school);
     } else {
-      notFoundCodes.push(uniqueCodes[i]);
+      notFoundCodes.push(uniqueCodes[i]!);
     }
   }
 
