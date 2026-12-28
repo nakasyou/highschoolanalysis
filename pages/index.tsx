@@ -140,7 +140,7 @@ export default function HomePage({
           analysis of Schools
         </h1>
         <p className="hero-subtitle">
-          Understand the school landscape to choose the best school and prefecture for your use case
+          High School Analysis は、全国の校則のデータをわかりやすく可視化し、また校則を収集するためのプラットフォームです。
         </p>
       </section>
 
