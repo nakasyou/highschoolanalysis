@@ -48,9 +48,13 @@ export default function DisclaimerPage() {
       </section>
 
       <section className="disclaimer-section">
-        <h2>掲載内容の訂正・削除について</h2>
+        <h2>掲載内容の訂正について</h2>
         <p>
-          掲載内容に誤りがある場合や、情報の訂正・削除をご希望の場合は、{" "}
+          掲載内容に誤りがある場合や、情報の訂正をご希望の場合は、
+          <Link href="/submit" prefetch>
+            校則投稿フォーム
+          </Link>
+          から投稿するか、
           <a
             href="https://github.com/nakasyou/highschoolanalysis/issues"
             target="_blank"

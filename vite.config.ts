@@ -1,10 +1,100 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 import { voidPlugin } from "void";
 import { voidReact } from "@void/react/plugin";
 import { buildSchoolcodeParquet } from "./scripts/build-schoolcode-parquet";
+
+const LRML_API_RE = /^\/api\/schools\/([A-Za-z0-9_-]+)\/lrml(?:\?.*)?$/;
+
+function lrmlDataPlugin() {
+  return {
+    name: "lrml-data-dev",
+    configureServer(server: {
+      middlewares: {
+        use: (
+          fn: (
+            req: { url?: string; method?: string },
+            res: {
+              statusCode: number;
+              setHeader: (name: string, value: string) => void;
+              end: (body: string) => void;
+            },
+            next: () => void,
+          ) => void,
+        ) => void;
+      };
+    }) {
+      server.middlewares.use(async (req, res, next) => {
+        if (req.method !== "GET" || !req.url) {
+          next();
+          return;
+        }
+        const match = LRML_API_RE.exec(req.url);
+        if (!match) {
+          next();
+          return;
+        }
+        const code = match[1] ?? "";
+        const urlObj = new URL(req.url, "http://localhost");
+        const requestedDate = urlObj.searchParams.get("date");
+        const dirPath = resolve("data/lrml", code);
+        try {
+          const entries = await readdir(dirPath);
+          const xmlFiles = entries
+            .filter((f) => f.endsWith(".xml"))
+            .sort((a, b) => b.localeCompare(a));
+          if (xmlFiles.length === 0) {
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/json; charset=utf-8");
+            res.end(
+              JSON.stringify({
+                available: false,
+                schoolCode: code,
+                versions: [],
+                activeDate: null,
+                xml: null,
+              }),
+            );
+            return;
+          }
+          const versions = xmlFiles.map((filename) => ({
+            date: filename.replace(/\.xml$/, ""),
+            filename,
+          }));
+          const active =
+            (requestedDate ? versions.find((v) => v.date === requestedDate) : undefined) ??
+            versions[0]!;
+          const xml = await readFile(resolve(dirPath, active.filename), "utf8");
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(
+            JSON.stringify({
+              available: true,
+              schoolCode: code,
+              versions,
+              activeDate: active.date,
+              xml,
+            }),
+          );
+        } catch {
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(
+            JSON.stringify({
+              available: false,
+              schoolCode: code,
+              versions: [],
+              activeDate: null,
+              xml: null,
+            }),
+          );
+        }
+      });
+    },
+  };
+}
 
 const VIRTUAL_PARQUET_ID = "virtual:schoolcode-parquet";
 const RESOLVED_VIRTUAL_PARQUET_ID = `\0${VIRTUAL_PARQUET_ID}`;
@@ -65,5 +155,10 @@ export default defineConfig({
   fmt: {
     ignorePatterns: ["db/migrations/meta/**"],
   },
-  plugins: [schoolcodeParquetPlugin(), voidPlugin(), voidReact({ react: { compiler: true } })],
+  plugins: [
+    lrmlDataPlugin(),
+    schoolcodeParquetPlugin(),
+    voidPlugin(),
+    voidReact({ react: { compiler: true } }),
+  ],
 });

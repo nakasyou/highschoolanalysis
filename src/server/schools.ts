@@ -149,17 +149,49 @@ export async function listAttributeDefinitions(): Promise<Array<AttributeDefinit
     .from(attributeDefinitions)
     .orderBy(asc(attributeDefinitions.displayOrder), asc(attributeDefinitions.key));
 
-  return rows.map((row) => ({
-    key: row.key,
-    label: row.label,
-    category: row.category,
-    categoryLabel: row.categoryLabel,
-    valueType: row.valueType,
-    enumValues: parseStringArray(row.enumValuesJson),
-    description: row.description,
-    displayOrder: row.displayOrder,
-    isComparable: row.isComparable === 1,
-  }));
+  const hasSplitSocksShoes = rows.some((r) => r.key === "socks" || r.key === "shoes");
+  const mapped: Array<AttributeDefinitionRow> = [];
+  for (const row of rows) {
+    if (row.key === "socks_shoes" && !hasSplitSocksShoes) {
+      mapped.push(
+        {
+          key: "socks",
+          label: "靴下の指定",
+          category: row.category,
+          categoryLabel: row.categoryLabel,
+          valueType: row.valueType,
+          enumValues: ["allowed", "restricted", "unspecified"],
+          description: "靴下の色や丈・形状の指定の有無",
+          displayOrder: row.displayOrder,
+          isComparable: row.isComparable === 1,
+        },
+        {
+          key: "shoes",
+          label: "靴の指定",
+          category: row.category,
+          categoryLabel: row.categoryLabel,
+          valueType: row.valueType,
+          enumValues: ["allowed", "restricted", "required", "unspecified"],
+          description: "通学靴の指定や色・種類の制限の有無",
+          displayOrder: row.displayOrder + 5,
+          isComparable: row.isComparable === 1,
+        },
+      );
+      continue;
+    }
+    mapped.push({
+      key: row.key,
+      label: row.key === "uniform_policy" ? "制服" : row.label,
+      category: row.category,
+      categoryLabel: row.categoryLabel,
+      valueType: row.valueType,
+      enumValues: parseStringArray(row.enumValuesJson),
+      description: row.description,
+      displayOrder: row.displayOrder,
+      isComparable: row.isComparable === 1,
+    });
+  }
+  return mapped;
 }
 
 export async function listPrefectureSummary(): Promise<
@@ -280,6 +312,78 @@ async function hydrateSchools(
       updatedAt: attr.updatedAt,
     };
     attrsBySchool.set(attr.schoolId, record);
+  }
+
+  for (const record of attrsBySchool.values()) {
+    const legacy = record.socks_shoes;
+    if (!legacy || record.socks || record.shoes) {
+      continue;
+    }
+    const parts = [legacy.displayValue, ...(legacy.detailSummary?.split(" / ") ?? [])].filter(
+      Boolean,
+    );
+    const socksParts = parts.filter((p) => p.includes("靴下") && !p.includes("自由"));
+    const shoesParts = parts.filter(
+      (p) => p.includes("靴") && !p.includes("靴下") && !p.includes("自由"),
+    );
+    const shoesFree = parts.some(
+      (p) => p.includes("通学靴自由") || (p.includes("靴") && p.includes("自由")),
+    );
+    const socksFree = parts.some((p) => p.includes("靴下") && p.includes("自由"));
+
+    if (socksParts.length > 0) {
+      record.socks = {
+        ...legacy,
+        key: "socks",
+        normalizedValue: "restricted",
+        displayValue: socksParts[0] ?? "指定あり",
+        detailSummary: socksParts.length > 1 ? socksParts.slice(1).join(" / ") : null,
+      };
+    } else if (socksFree || (legacy.normalizedValue === "allowed" && !shoesFree)) {
+      record.socks = {
+        ...legacy,
+        key: "socks",
+        normalizedValue: "allowed",
+        displayValue: "指定なし",
+        detailSummary: null,
+      };
+    }
+
+    if (shoesParts.length > 0) {
+      record.shoes = {
+        ...legacy,
+        key: "shoes",
+        normalizedValue: shoesParts.some((p) => p.includes("指定通学靴"))
+          ? "required"
+          : "restricted",
+        displayValue: shoesParts[0] ?? "指定あり",
+        detailSummary: shoesParts.length > 1 ? shoesParts.slice(1).join(" / ") : null,
+      };
+    } else if (shoesFree || legacy.normalizedValue === "allowed") {
+      record.shoes = {
+        ...legacy,
+        key: "shoes",
+        normalizedValue: "allowed",
+        displayValue: "指定なし",
+        detailSummary: null,
+      };
+    }
+  }
+
+  for (const record of attrsBySchool.values()) {
+    const phone = record.smartphone;
+    if (
+      phone &&
+      phone.normalizedValue === "allowed" &&
+      phone.detailSummary &&
+      /(禁止|義務|朝預け|保管|制限)/.test(phone.detailSummary)
+    ) {
+      record.smartphone = {
+        ...phone,
+        normalizedValue: "restricted",
+        displayValue: "校内使用に制限あり",
+      };
+    }
   }
 
   const scoresBySchool = new Map<number, Array<SchoolScoreItem>>();
@@ -704,4 +808,152 @@ export async function searchScoreRanking(params: {
     value: Number(r.value),
     rank: Number(r.rank),
   }));
+}
+
+export interface AttributeDistributionItem {
+  key: string;
+  label: string;
+  category: string;
+  categoryLabel: string;
+  counts: Record<string, number>;
+  total: number;
+}
+
+export interface DatabaseStats {
+  totalSchools: number;
+  totalPrefectures: number;
+  totalSources: number;
+  totalAttributes: number;
+  totalAttributeDefinitions: number;
+  totalScores: number;
+  availableMetrics: Array<{ metric: string; count: number; avg: number; min: number; max: number }>;
+  attributeDistributions: Array<AttributeDistributionItem>;
+}
+
+export async function getDatabaseStats(): Promise<DatabaseStats> {
+  const [
+    schoolCountRows,
+    prefCountRows,
+    sourceCountRows,
+    attrCountRows,
+    attrDefRows,
+    scoreCountRows,
+    metricStatsRows,
+    attrDistRows,
+  ] = await Promise.all([
+    db.select({ count: sql<number>`count(*)` }).from(schools),
+    db.select({ count: sql<number>`count(distinct ${schools.prefecture})` }).from(schools),
+    db.select({ count: sql<number>`count(*)` }).from(ruleSources),
+    db.select({ count: sql<number>`count(*)` }).from(schoolAttributes),
+    listAttributeDefinitions(),
+    db.select({ count: sql<number>`count(*)` }).from(schoolScores),
+    db
+      .select({
+        metric: schoolScores.metric,
+        count: sql<number>`count(*)`,
+        avg: sql<number>`avg(${schoolScores.value})`,
+        min: sql<number>`min(${schoolScores.value})`,
+        max: sql<number>`max(${schoolScores.value})`,
+      })
+      .from(schoolScores)
+      .groupBy(schoolScores.metric)
+      .orderBy(asc(schoolScores.metric)),
+    db
+      .select({
+        attributeKey: schoolAttributes.attributeKey,
+        normalizedValue: schoolAttributes.normalizedValue,
+        count: sql<number>`count(*)`,
+      })
+      .from(schoolAttributes)
+      .groupBy(schoolAttributes.attributeKey, schoolAttributes.normalizedValue),
+  ]);
+
+  const distMap = new Map<string, Record<string, number>>();
+  for (const row of attrDistRows) {
+    const counts = distMap.get(row.attributeKey) ?? {};
+    counts[row.normalizedValue] = Number(row.count);
+    distMap.set(row.attributeKey, counts);
+  }
+
+  const attributeDistributions: Array<AttributeDistributionItem> = attrDefRows.map((def) => {
+    const counts = distMap.get(def.key) ?? {};
+    const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+    return {
+      key: def.key,
+      label: def.label,
+      category: def.category,
+      categoryLabel: def.categoryLabel,
+      counts,
+      total,
+    };
+  });
+
+  return {
+    totalSchools: Number(schoolCountRows[0]?.count ?? 0),
+    totalPrefectures: Number(prefCountRows[0]?.count ?? 0),
+    totalSources: Number(sourceCountRows[0]?.count ?? 0),
+    totalAttributes: Number(attrCountRows[0]?.count ?? 0),
+    totalAttributeDefinitions: attrDefRows.length,
+    totalScores: Number(scoreCountRows[0]?.count ?? 0),
+    availableMetrics: metricStatsRows.map((m) => ({
+      metric: m.metric,
+      count: Number(m.count),
+      avg: Number(Number(m.avg ?? 0).toFixed(2)),
+      min: Number(m.min ?? 0),
+      max: Number(m.max ?? 0),
+    })),
+    attributeDistributions,
+  };
+}
+
+export interface CompareSchoolsResult {
+  requestedCodes: Array<string>;
+  notFoundCodes: Array<string>;
+  schools: Array<SchoolWithAttributes>;
+  attributeDefinitions: Array<AttributeDefinitionRow>;
+}
+
+export async function compareSchoolsByCodes(codes: Array<string>): Promise<CompareSchoolsResult> {
+  const uniqueCodeSet = new Set<string>();
+  for (const raw of codes) {
+    const trimmed = raw.trim();
+    if (trimmed) {
+      uniqueCodeSet.add(trimmed);
+      if (uniqueCodeSet.size >= 10) {
+        break;
+      }
+    }
+  }
+  const uniqueCodes = [...uniqueCodeSet];
+  if (uniqueCodes.length === 0) {
+    return {
+      requestedCodes: [],
+      notFoundCodes: [],
+      schools: [],
+      attributeDefinitions: await listAttributeDefinitions(),
+    };
+  }
+
+  const [foundSchools, definitions] = await Promise.all([
+    Promise.all(uniqueCodes.map((code) => getSchoolByCode(code))),
+    listAttributeDefinitions(),
+  ]);
+
+  const resolved: Array<SchoolWithAttributes> = [];
+  const notFoundCodes: Array<string> = [];
+  for (let i = 0; i < uniqueCodes.length; i++) {
+    const school = foundSchools[i];
+    if (school) {
+      resolved.push(school);
+    } else {
+      notFoundCodes.push(uniqueCodes[i]);
+    }
+  }
+
+  return {
+    requestedCodes: uniqueCodes,
+    notFoundCodes,
+    schools: resolved,
+    attributeDefinitions: definitions.filter((d) => d.isComparable),
+  };
 }

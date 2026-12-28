@@ -19,6 +19,7 @@ interface JevChoiceAnswer {
   type: "choice";
   choice: string;
   confidence: number;
+  probabilities?: Record<string, number>;
 }
 
 interface JevNoulAnswer {
@@ -55,6 +56,23 @@ function getChoice(
 ): { choice: string; confidence: number } | null {
   const a = answers[key];
   if (!a || a.type !== "choice") return null;
+  // 応急処置: 男女別5択 (female_only / male_only / both) で票が割れても合算確率で拾う
+  if (a.probabilities) {
+    const probs = a.probabilities;
+    const pFemale = (probs.female_only ?? 0) + (probs.female_only_prohibited ?? 0);
+    const pMale = (probs.male_only ?? 0) + (probs.male_only_prohibited ?? 0);
+    const pBoth = (probs.both ?? 0) + (probs.both_prohibited ?? 0);
+    const activeSum = pFemale + pMale + pBoth;
+    if (activeSum >= minConf && (pFemale > 0 || pMale > 0 || pBoth > 0)) {
+      if (pFemale >= minConf) {
+        return { choice: probs.female_only_prohibited != null ? "female_only_prohibited" : "female_only", confidence: pFemale };
+      }
+      if (pMale >= minConf) {
+        return { choice: probs.male_only_prohibited != null ? "male_only_prohibited" : "male_only", confidence: pMale };
+      }
+      return { choice: probs.both_prohibited != null ? "both_prohibited" : "both", confidence: activeSum };
+    }
+  }
   if (a.choice === "not_mentioned" || a.confidence < minConf) return null;
   return { choice: a.choice, confidence: a.confidence };
 }
@@ -94,11 +112,11 @@ function mapV3ToAttributes(rec: JevRecord): Array<MappedAttr> {
   const uPol = getChoice(a, "uniform__uniform_policy");
   if (uPol) {
     const map: Record<string, [string, string]> = {
-      designated_required: ["required", "指定制服の着用義務"],
+      designated_required: ["required", "着用義務"],
       events_only: ["optional", "式典時のみ制服義務"],
       free_dress: ["allowed", "私服・標準服で自由"],
     };
-    const [nv, dv] = map[uPol.choice] ?? ["required", "制服着用義務"];
+    const [nv, dv] = map[uPol.choice] ?? ["required", "着用義務"];
     const det: Array<string> = [];
     if (getChoice(a, "uniform__irregular_attire_form_available")?.choice !== undefined) {
       const c = getChoice(a, "uniform__irregular_attire_form_available")?.choice;
@@ -140,23 +158,35 @@ function mapV3ToAttributes(rec: JevRecord): Array<MappedAttr> {
     });
   }
 
-  // 3. socks_shoes
+  // 3a. socks
   const sCol = getChoice(a, "uniform__socks_color_restricted");
   const sLen = getChoice(a, "uniform__socks_length_or_style_restricted");
-  const oShoe = getChoice(a, "uniform__outdoor_shoes_policy");
-  if ((sCol && sCol.choice !== "allowed") || (sLen && sLen.choice !== "allowed") || oShoe) {
+  if (sCol || sLen) {
     const det: Array<string> = [];
     if (sCol && sCol.choice !== "allowed") det.push(`靴下色指定${genderSuffix(sCol.choice)}`);
     if (sLen && sLen.choice !== "allowed") det.push(`靴下丈・形状指定${genderSuffix(sLen.choice)}`);
-    if (oShoe?.choice === "designated_required") det.push("指定通学靴");
-    else if (oShoe?.choice === "color_or_type_restricted") det.push("通学靴の色・種類指定");
     out.push({
-      key: "socks_shoes",
-      normalizedValue: oShoe?.choice === "free" && det.length === 0 ? "allowed" : "restricted",
-      displayValue: det.length ? det[0] : "通学靴自由",
+      key: "socks",
+      normalizedValue: det.length > 0 ? "restricted" : "allowed",
+      displayValue: det[0] ?? "指定なし",
       detailSummary: det.length > 1 ? det.slice(1).join(" / ") : null,
-      genderScope: sCol ? genderFromChoice(sCol.choice) : gDefault,
+      genderScope: sCol ? genderFromChoice(sCol.choice) : sLen ? genderFromChoice(sLen.choice) : gDefault,
       confidence: "high",
+    });
+  }
+
+  // 3b. shoes
+  const oShoe = getChoice(a, "uniform__outdoor_shoes_policy");
+  if (oShoe) {
+    const isFree = oShoe.choice === "free";
+    const isRequired = oShoe.choice === "designated_required";
+    out.push({
+      key: "shoes",
+      normalizedValue: isFree ? "allowed" : isRequired ? "required" : "restricted",
+      displayValue: isFree ? "指定なし" : isRequired ? "指定通学靴" : "通学靴の色・種類指定",
+      detailSummary: null,
+      genderScope: gDefault,
+      confidence: confLabel(oShoe.confidence),
     });
   }
 
@@ -295,10 +325,13 @@ function mapV3ToAttributes(rec: JevRecord): Array<MappedAttr> {
     if (pCharge?.choice === "prohibited") det.push("校内充電禁止");
     if (getNoul(a, "phone__use_prohibited_in_transportation") >= 0.65) det.push("公共交通内禁止");
     if (getNoul(a, "phone__home_and_night_intervention") >= 0.65) det.push("家庭・夜間制限あり");
+    const hasUsageRestriction = det.some((d) => /(禁止|義務|朝預け|保管|制限)/.test(d));
+    const finalNv = nv === "allowed" && hasUsageRestriction ? "restricted" : nv;
+    const finalDv = nv === "allowed" && hasUsageRestriction ? "校内使用に制限あり" : dv;
     out.push({
       key: "smartphone",
-      normalizedValue: nv,
-      displayValue: dv,
+      normalizedValue: finalNv,
+      displayValue: finalDv,
       detailSummary: det.length ? det.join(" / ") : null,
       genderScope: "all",
       confidence: confLabel(pCarry?.confidence ?? 0.8),

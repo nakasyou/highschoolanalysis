@@ -29,7 +29,7 @@ export const NORMALIZED_VALUE_META: Record<
   optional: { label: "選択可", tone: "positive" },
   conditional: { label: "条件付・届出制", tone: "warning" },
   restricted: { label: "制限あり", tone: "warning" },
-  required: { label: "規定・義務あり", tone: "neutral" },
+  required: { label: "規定・義務あり", tone: "danger" },
   prohibited: { label: "禁止", tone: "danger" },
   unspecified: { label: "記載なし", tone: "neutral" },
 };
@@ -49,7 +49,7 @@ export const GENDER_SCOPE_LABELS: Record<GenderScope, string> = {
 export const DEFAULT_ATTRIBUTE_DEFINITIONS: ReadonlyArray<AttributeDefinitionSeed> = [
   {
     key: "uniform_policy",
-    label: "制服・服装",
+    label: "制服",
     category: "appearance",
     categoryLabel: "服装・身だしなみ",
     valueType: "enum",
@@ -70,14 +70,25 @@ export const DEFAULT_ATTRIBUTE_DEFINITIONS: ReadonlyArray<AttributeDefinitionSee
     isComparable: true,
   },
   {
-    key: "socks_shoes",
-    label: "靴下・靴の指定",
+    key: "socks",
+    label: "靴下の指定",
+    category: "appearance",
+    categoryLabel: "服装・身だしなみ",
+    valueType: "enum",
+    enumValues: ["allowed", "restricted", "unspecified"],
+    description: "靴下の色や丈・形状の指定の有無",
+    displayOrder: 30,
+    isComparable: true,
+  },
+  {
+    key: "shoes",
+    label: "靴の指定",
     category: "appearance",
     categoryLabel: "服装・身だしなみ",
     valueType: "enum",
     enumValues: ["allowed", "restricted", "required", "unspecified"],
-    description: "靴下・靴の色や形状の指定の有無",
-    displayOrder: 30,
+    description: "通学靴の指定や色・種類の制限の有無",
+    displayOrder: 35,
     isComparable: true,
   },
   {

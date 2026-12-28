@@ -2,6 +2,7 @@ import { Link } from "@void/react";
 import { ArrowLeft, Columns3, ExternalLink, FileQuestion, Pencil, Upload } from "lucide-react";
 import { useMemo } from "react";
 import { AttributeValue } from "../../src/components/AttributeValue";
+import { LrmlVisualizer } from "../../src/components/LrmlVisualizer";
 import { buttonClassName } from "../../src/components/ui/Button";
 import type { AttributeDefinitionRow } from "../../src/server/schools";
 import type { Props } from "./[code].server";
@@ -251,17 +252,18 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
                 <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
               </a>
             )}
-            {school.minkouUrl && !school.citations.some((c) => c.sourceType === "minkou_review") && (
-              <a
-                href={school.minkouUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="citation-link"
-              >
-                みんなの高校情報 (minkou.jp)
-                <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
-              </a>
-            )}
+            {school.minkouUrl &&
+              !school.citations.some((c) => c.sourceType === "minkou_review") && (
+                <a
+                  href={school.minkouUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="citation-link"
+                >
+                  みんなの高校情報 (minkou.jp)
+                  <ExternalLink size={12} strokeWidth={1.8} aria-hidden="true" />
+                </a>
+              )}
             <a
               href="https://www.mext.go.jp/b_menu/toukei/mext_01087.html"
               target="_blank"
@@ -274,6 +276,8 @@ export default function SchoolDetailPage({ school, attributes }: Props) {
           </div>
         </aside>
       </div>
+
+      <LrmlVisualizer schoolCode={school.schoolCode} schoolName={school.name} />
     </>
   );
 }

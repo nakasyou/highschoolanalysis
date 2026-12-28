@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <a href="https://www.minkou.jp/hischool/" target="_blank" rel="noreferrer">
               minkou.jp
             </a>
-            <a href="/api/schools" target="_blank" rel="noreferrer">
+            <a href="/api/docs" target="_blank" rel="noreferrer">
               API
             </a>
             <a
