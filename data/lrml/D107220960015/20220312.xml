@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lrml:LegalRuleML key="doc" xml:base="https://highschoolanalysis.local/lrml-v2/D107220960015" xmlns="https://highschoolanalysis.local/lrml-v2/D107220960015#" xmlns:lrml="http://docs.oasis-open.org/legalruleml/ns/v1.0/" xmlns:ruleml="http://ruleml.org/spec" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <lrml:Comment>lrml-sr/2.0|D107220960015|fukushima|相馬高等学校</lrml:Comment>
+  <lrml:Prefix pre="sr" refID="https://highschoolanalysis.local/lrml-sr/2.0#"/>
+  <lrml:LegalSources>
+    <lrml:LegalSource key="src" sameAs="https://www.kousoku.org/fukushima/d107220960015/"/>
+  </lrml:LegalSources>
+  <lrml:Authorities>
+    <lrml:Authority key="auth" sameAs="urn:highschoolanalysis:school:D107220960015"/>
+  </lrml:Authorities>
+  <lrml:Jurisdictions>
+    <lrml:Jurisdiction key="jur" sameAs="urn:highschoolanalysis:pref:fukushima"/>
+  </lrml:Jurisdictions>
+  <lrml:Associations key="ascs">
+    <lrml:Association>
+      <lrml:appliesSource keyref="#src"/>
+      <lrml:appliesAuthority keyref="#auth"/>
+      <lrml:appliesJurisdiction keyref="#jur"/>
+      <lrml:toTarget keyref="#stmts"/>
+    </lrml:Association>
+  </lrml:Associations>
+  <lrml:Context key="ctx">
+    <lrml:appliesAssociations keyref="#ascs"/>
+    <lrml:inScope keyref="#stmts"/>
+  </lrml:Context>
+  <lrml:Statements key="stmts">
+    <lrml:PrescriptiveStatement key="r1">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r1" closure="universal">
+        <lrml:Paraphrase>アルバイトは、原則として認めない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r2">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r2" closure="universal">
+        <lrml:Paraphrase>ただし、やむを得ない事情がある場合は指定の書類をクラス担任及び生徒指導部に提出し、許可を得なければならない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>class_teacher</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_documents</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r3">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r3" closure="universal">
+        <lrml:Paraphrase>ただし、やむを得ない事情がある場合は指定の書類をクラス担任及び生徒指導部に提出し、許可を得なければならない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guidance_dept</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school</ruleml:Ind><ruleml:Ind>do_part_time_job</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:ConstitutiveStatement key="r4">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r4" closure="universal">
+        <lrml:Paraphrase>やむを得ない場合とは、学費の支弁が困難でアルバイトをしなければ学業を継続できない場合</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:economic_hardship"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:must_work_to_continue_studies"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r5">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r5" closure="universal">
+        <lrml:Paraphrase>進学や就職のために積み立てをしなければならない場合</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:must_save_for"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>further_education_or_employment</ruleml:Ind></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r6">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r6" closure="universal">
+        <lrml:Paraphrase>その他公共の福祉に貢献する場合等である。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:contributes_to_public_welfare"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r7">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r7" closure="universal">
+        <lrml:Paraphrase>クラス担任に申し出</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>class_teacher</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:apply_for_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r8">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r8" closure="universal">
+        <lrml:Paraphrase>生徒指導部から「アルバイト許可申請書」を受け取る。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guidance_dept</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:provide_form"/><ruleml:Ind>guidance_dept</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job_permission_application</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r9">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r9" closure="universal">
+        <lrml:Paraphrase>事業主から。「アルバイト受け入れ承諾書」の部分に記入、捺印してもらう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>employer</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:obtain_completed_and_sealed"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>employer_acceptance_form</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r10">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r10" closure="universal">
+        <lrml:Paraphrase>クラス担任を通して生徒指導部へ提出</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_necessary_circumstances"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guidance_dept</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job_permission_application_and_employer_acceptance</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:ConstitutiveStatement key="r11">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r11" closure="universal">
+        <lrml:Paraphrase>アルバイト許可期間は、当該年度の 3月 31日までを最大とする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school</ruleml:Ind><ruleml:Ind>do_part_time_job</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_school_year"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>current_school_year</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:permission_valid_until"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>03-31</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r12">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r12" closure="universal">
+        <lrml:Paraphrase>酒類を提供することを主目的とする飲食店</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:industry_serves_alcohol_as_primary_purpose"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_prohibited_part_time_industry"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r13">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r13" closure="universal">
+        <lrml:Paraphrase>遊戯場</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_amusement_venue"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_prohibited_part_time_industry"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r14">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r14" closure="universal">
+        <lrml:Paraphrase>風俗営業店</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_adult_entertainment_business"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_prohibited_part_time_industry"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r15">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r15" closure="universal">
+        <lrml:Paraphrase>危険を伴う事業所</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:involves_danger"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_prohibited_part_time_industry"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r16">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r16" closure="universal">
+        <lrml:Paraphrase>その他、学校が不適切と判断した業種</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:school_deems_inappropriate"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_prohibited_part_time_industry"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r17">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r17" closure="universal">
+        <lrml:Paraphrase>次のような業種は、いかなる理由があろうとも許可しない。酒類を提供することを主目的とする飲食店遊戯場や風俗営業店危険を伴う事業所その他、学校が不適切と判断した業種</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school</ruleml:Ind><ruleml:Ind>do_part_time_job</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_prohibited_part_time_industry"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:works_at"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r18">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r18" closure="universal">
+        <lrml:Paraphrase>アルバイトの終了時刻は午後 9時を越えてはならない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school</ruleml:Ind><ruleml:Ind>do_part_time_job</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:works_at"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:finish_work_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>21:00</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r19">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r19" closure="universal">
+        <lrml:Paraphrase>長期休業中に行うアルバイトは、別途申請すること。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:during"/><ruleml:Var>t</ruleml:Var><ruleml:Ind>long_vacation</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_separate_application"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r20">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r20" closure="universal">
+        <lrml:Paraphrase>許可された期日を過ぎた後も継続する場合には、再度上記の 3に従って申請する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:permission_period_expired"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:continues_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>class_teacher</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:apply_for_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r21">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r21" closure="universal">
+        <lrml:Paraphrase>許可された期日を過ぎた後も継続する場合には、再度上記の 3に従って申請する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:permission_period_expired"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:continues_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guidance_dept</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:provide_form"/><ruleml:Ind>guidance_dept</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job_permission_application</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r22">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r22" closure="universal">
+        <lrml:Paraphrase>許可された期日を過ぎた後も継続する場合には、再度上記の 3に従って申請する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:permission_period_expired"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:continues_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>employer</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:obtain_completed_and_sealed"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>employer_acceptance_form</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r23">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r23" closure="universal">
+        <lrml:Paraphrase>許可された期日を過ぎた後も継続する場合には、再度上記の 3に従って申請する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:permission_period_expired"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:continues_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guidance_dept</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job_permission_application_and_employer_acceptance</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+  </lrml:Statements>
+</lrml:LegalRuleML>

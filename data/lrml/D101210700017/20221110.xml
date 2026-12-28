@@ -1,0 +1,3180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lrml:LegalRuleML key="doc" xml:base="https://highschoolanalysis.local/lrml-v2/D101210700017" xmlns="https://highschoolanalysis.local/lrml-v2/D101210700017#" xmlns:lrml="http://docs.oasis-open.org/legalruleml/ns/v1.0/" xmlns:ruleml="http://ruleml.org/spec" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <lrml:Comment>lrml-sr/2.0|D101210700017|hokkaido|札幌西陵高等学校</lrml:Comment>
+  <lrml:Prefix pre="sr" refID="https://highschoolanalysis.local/lrml-sr/2.0#"/>
+  <lrml:LegalSources>
+    <lrml:LegalSource key="src" sameAs="https://www.kousoku.org/hokkaido/d101210700017/"/>
+  </lrml:LegalSources>
+  <lrml:Authorities>
+    <lrml:Authority key="auth" sameAs="urn:highschoolanalysis:school:D101210700017"/>
+  </lrml:Authorities>
+  <lrml:Jurisdictions>
+    <lrml:Jurisdiction key="jur" sameAs="urn:highschoolanalysis:pref:hokkaido"/>
+  </lrml:Jurisdictions>
+  <lrml:Associations key="ascs">
+    <lrml:Association>
+      <lrml:appliesSource keyref="#src"/>
+      <lrml:appliesAuthority keyref="#auth"/>
+      <lrml:appliesJurisdiction keyref="#jur"/>
+      <lrml:toTarget keyref="#stmts"/>
+    </lrml:Association>
+  </lrml:Associations>
+  <lrml:Context key="ctx">
+    <lrml:appliesAssociations keyref="#ascs"/>
+    <lrml:inScope keyref="#stmts"/>
+  </lrml:Context>
+  <lrml:Statements key="stmts">
+    <lrml:ConstitutiveStatement key="r1">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r1" closure="universal">
+        <lrml:Paraphrase>各学年全ての教科・科目の単位を修得(出席かつ評定のクリア)しないと進級できません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:must_complete_all_subject_credits_for_grade_advancement"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r2">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r2" closure="universal">
+        <lrml:Paraphrase>授業時数の80パーセント以上の出席と「2」以上の評定が進級・卒業の条件です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:grade_advancement_and_graduation_require_attendance_percentage_gte"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>80</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r3">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r3" closure="universal">
+        <lrml:Paraphrase>授業時数の80パーセント以上の出席と「2」以上の評定が進級・卒業の条件です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:grade_advancement_and_graduation_require_rating_gte"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>2</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r4">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r4" closure="universal">
+        <lrml:Paraphrase>毎日90分以上の家庭学習をしましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:study_at_home_minutes_gte"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>90</ruleml:Ind><ruleml:Ind>daily</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r5">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r5" closure="universal">
+        <lrml:Paraphrase>授業を大切にしましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:value"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>lessons</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r6">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r6" closure="universal">
+        <lrml:Paraphrase>授業をしつかりと受けている先輩が、進路面での成功を収めています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:attend_and_participate_properly"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>lessons</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r7">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r7" closure="universal">
+        <lrml:Paraphrase>受験勉強は1年生から始まります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:begin_exam_preparation"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>1</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r8">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r8" closure="universal">
+        <lrml:Paraphrase>定期考査に真剣に臨みましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:take_seriously"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>regular_examinations</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r9">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r9" closure="universal">
+        <lrml:Paraphrase>定期考査では80点以上を目標にしましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:aim_score_gte"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>regular_examinations</ruleml:Ind><ruleml:Ind>80</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r10">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r10" closure="universal">
+        <lrml:Paraphrase>自分の位置を認識し、向上のきっかけとしましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:recognize_and_improve_academic_position"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r11">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r11" closure="universal">
+        <lrml:Paraphrase>進路目標を早く定めましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:set_career_goal_early"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r12">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r12" closure="universal">
+        <lrml:Paraphrase>教室に置いて帰ることのできる教材は決められています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_designated_leave_at_school_material"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:leave_at_school"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r13">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r13" closure="universal">
+        <lrml:Paraphrase>それ以外のものを机の中や廊下のロッカーに置いて帰ることはできません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_not_designated_leave_at_school_material"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:leave_at_school"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r14">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r14" closure="universal">
+        <lrml:Paraphrase>授業妨害(私語、指導に従わない、暴言など)は迷惑行為として厳しく指導します。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:disrupts_lesson"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:disrupt_lesson"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r14">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:Obligation>
+        <ruleml:Atom><ruleml:Rel iri="sr:school_guidance"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>strict</ruleml:Ind></ruleml:Atom>
+      </lrml:Obligation>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r14">
+      <lrml:Reparation key="r_rep_r14">
+        <lrml:appliesPenalty keyref="#pen_r14"/>
+        <lrml:toPrescriptiveStatement keyref="#r14"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r15">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r15" closure="universal">
+        <lrml:Paraphrase>授業の際の「起立」、「礼」をきちんと行いましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:perform_properly"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>stand_and_bow_at_lesson</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r16">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r16" closure="universal">
+        <lrml:Paraphrase>欠席、遅刻の場合は、8:15までに保護者の方から担任へ電話連絡をしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_absence_or_late"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:guardian_contact_homeroom_teacher_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>08:15</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r17">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r17" closure="universal">
+        <lrml:Paraphrase>職員室前で「入室許可書」を記入し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_late"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:complete_entry_permission_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>in_front_of_staff_room</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r18">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r18" closure="universal">
+        <lrml:Paraphrase>職員室内で学年の先生に入室許可の印鑑をもらい</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_late"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:obtain_entry_permission_seal"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>grade_teacher</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r19">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r19" closure="universal">
+        <lrml:Paraphrase>教室に入ったら遅刻の理由を教科担任に伝えます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_late"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_entered_classroom"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:tell"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>subject_teacher</ruleml:Ind><ruleml:Ind>reason_for_lateness</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r20">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r20" closure="universal">
+        <lrml:Paraphrase>遅刻者には反省文指導を行います。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_late"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:late_student_reflection_essay_guidance"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r21">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r21" closure="universal">
+        <lrml:Paraphrase>早退は担任の許可と保護者への連絡が必要です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wants_early_departure"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:obtain_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>homeroom_teacher</ruleml:Ind><ruleml:Ind>early_departure</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r22">
+      <lrml:hasType iri="sr:dom/%E5%B1%8A%E5%87%BA%E3%83%BB%E6%89%8B%E7%B6%9A%E3%81%8D"/>
+      <ruleml:Rule key=":rule_r22" closure="universal">
+        <lrml:Paraphrase>早退は担任の許可と保護者への連絡が必要です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wants_early_departure"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:contact_guardian"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>early_departure</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r23">
+      <lrml:hasType iri="sr:dom/%E4%BF%9D%E5%81%A5%E3%83%BB%E8%A1%9B%E7%94%9F"/>
+      <ruleml:Rule key=":rule_r23" closure="universal">
+        <lrml:Paraphrase>急な体調不良の場合は養護教諭の判断も必要です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:sudden_illness"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wants_early_departure"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:obtain_judgment"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school_nurse</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r24">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <lrml:hasType iri="sr:sig/%E8%A1%8C%E5%8B%95%E3%83%BB%E8%87%AA%E7%94%B1%E5%88%B6%E9%99%90"/>
+      <ruleml:Rule key=":rule_r24" closure="universal">
+        <lrml:Paraphrase>登校後の外出は禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_arrived_at_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:go_out"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r25">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r25" closure="universal">
+        <lrml:Paraphrase>どうしても必要な場合は担任の事前許可が必要です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_arrived_at_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_prior_permission"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>homeroom_teacher</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:go_out"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school</ruleml:Ind></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:OverrideStatement key="ov_r25_1">
+      <lrml:Override over="#r25" under="#r24"/>
+    </lrml:OverrideStatement>
+    <lrml:PrescriptiveStatement key="r26">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r26" closure="universal">
+        <lrml:Paraphrase>染髪、脱色(塩素焼け、ドライヤーや紫外線による変色を含む)、コテなどによるカールやウェーブ、エクステやかつらの着用は認めていません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:dye_hair"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r27">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r27" closure="universal">
+        <lrml:Paraphrase>染髪、脱色(塩素焼け、ドライヤーや紫外線による変色を含む)、コテなどによるカールやウェーブ、エクステやかつらの着用は認めていません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:bleach_hair"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r28">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r28" closure="universal">
+        <lrml:Paraphrase>染髪、脱色(塩素焼け、ドライヤーや紫外線による変色を含む)、コテなどによるカールやウェーブ、エクステやかつらの着用は認めていません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:curl_or_wave_hair_with_iron"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r29">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r29" closure="universal">
+        <lrml:Paraphrase>染髪、脱色(塩素焼け、ドライヤーや紫外線による変色を含む)、コテなどによるカールやウェーブ、エクステやかつらの着用は認めていません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_hair_extension_or_wig"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r30">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r30" closure="universal">
+        <lrml:Paraphrase>入学時に確認した色よりも明るくなった場合、改善してもらいます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:hair_color_brighter_than_color_confirmed_at_admission"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:improve_hair_color"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r31">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r31" closure="universal">
+        <lrml:Paraphrase>男子の長髪や奇抜な髪型(ツーブロックや梧端な刈り上げ等)、髭(ひげ)も指導対象です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:guide"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>long_hair_or_unusual_hairstyle_or_beard</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r32">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r32" closure="universal">
+        <lrml:Paraphrase>前髪が目にかからない</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:keep_hair"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bangs_not_covering_eyes</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r33">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r33" closure="universal">
+        <lrml:Paraphrase>横髪が耳を隠さない</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:keep_hair"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>side_hair_not_covering_ears</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r34">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r34" closure="universal">
+        <lrml:Paraphrase>後ろ髪がブレザーの襟の下のラインにかからない</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:keep_hair"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>back_hair_not_below_blazer_collar</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r35">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E5%9C%B0%E6%AF%9B%E8%A8%BC%E6%98%8E%E3%83%BB%E5%B1%8A%E5%87%BA"/>
+      <ruleml:Rule key=":rule_r35" closure="universal">
+        <lrml:Paraphrase>地毛がもともと明るめの生徒については、保護者との確認の後</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:naturally_light_hair"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:confirm_hair_color_with_guardian"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r36">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E5%9C%B0%E6%AF%9B%E8%A8%BC%E6%98%8E%E3%83%BB%E5%B1%8A%E5%87%BA"/>
+      <ruleml:Rule key=":rule_r36" closure="universal">
+        <lrml:Paraphrase>その色よりも明るくなることがないように注意してもらいます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:naturally_light_hair"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:keep_hair_color_no_lighter_than_natural"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r37">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <lrml:hasType iri="sr:sig/%E5%9C%B0%E6%AF%9B%E8%A8%BC%E6%98%8E%E3%83%BB%E5%B1%8A%E5%87%BA"/>
+      <ruleml:Rule key=":rule_r37" closure="universal">
+        <lrml:Paraphrase>中学時代に染色した場合は地毛を確認できませんので、入学時の黒染めした状態の色を記録し、基準としています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:hair_dyed_during_junior_high"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:record_admission_black_dyed_hair_color_as_standard"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r38">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <ruleml:Rule key=":rule_r38" closure="universal">
+        <lrml:Paraphrase>適合基準を規格の4番以下の黒さと定めています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:hair_color_standard_at_most"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>color_sample_level_4</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r39">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r39" closure="universal">
+        <lrml:Paraphrase>改造制服(ミニスカートなど)は制服とは認めませんので、学校で預かることになります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>altered_uniform</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r39">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:Obligation>
+        <ruleml:Atom><ruleml:Rel iri="sr:confiscate"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>altered_uniform</ruleml:Ind><ruleml:Ind>unspecified</ruleml:Ind></ruleml:Atom>
+      </lrml:Obligation>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r39">
+      <lrml:Reparation key="r_rep_r39">
+        <lrml:appliesPenalty keyref="#pen_r39"/>
+        <lrml:toPrescriptiveStatement keyref="#r39"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r40">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r40" closure="universal">
+        <lrml:Paraphrase>改造した場合は自己負担での修復となります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_altered_skirt"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:pay_compensation"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt_restoration</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r41">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r41" closure="universal">
+        <lrml:Paraphrase>リボン、ネクタイを忘れた場合は、職員室で貸し出しています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:forgotten"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>ribbon_or_tie</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:borrow"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>ribbon_or_tie</ruleml:Ind><ruleml:Ind>staff_room</ruleml:Ind></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r42">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r42" closure="universal">
+        <lrml:Paraphrase>朝のうちに借りに来てください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:forgotten"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>ribbon_or_tie</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:borrow_at"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>ribbon_or_tie</ruleml:Ind><ruleml:Ind>morning</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r43">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r43" closure="universal">
+        <lrml:Paraphrase>スカートのウエスト部分を折って巻き上げることは認めません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:fold_or_roll_waistband"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r44">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r44" closure="universal">
+        <lrml:Paraphrase>指導記録を残しますので、進路にも影響します。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:folds_or_rolls_waistband"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:retain_guidance_record"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r45">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r45" closure="universal">
+        <lrml:Paraphrase>女子のスカートにベルトを着用することも認めません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt_belt</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r46">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r46" closure="universal">
+        <lrml:Paraphrase>着用した場合は学校で預かります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wearing"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt_belt</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:confiscate"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt_belt</ruleml:Ind><ruleml:Ind>unspecified</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r47">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r47" closure="universal">
+        <lrml:Paraphrase>上靴への落書き、靴ひもの着色なども禁止です。(かかと踏み厳禁)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:write_on"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>indoor_shoes</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r48">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r48" closure="universal">
+        <lrml:Paraphrase>上靴への落書き、靴ひもの着色なども禁止です。(かかと踏み厳禁)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:color"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>shoelaces</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r49">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r49" closure="universal">
+        <lrml:Paraphrase>(かかと踏み厳禁)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:step_on_heel"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>indoor_shoes</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r50">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r50" closure="universal">
+        <lrml:Paraphrase>化粧は禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_makeup"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r51">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r51" closure="universal">
+        <lrml:Paraphrase>発見した場合、化粧落としで落としてから授業に参加してもらいます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:detected_makeup"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:remove_makeup_before_lesson"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>makeup_remover</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r52">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r52" closure="universal">
+        <lrml:Paraphrase>学校で落とせない場合は帰宅して改善してから再登校してもらいます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:makeup_cannot_be_removed_at_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:go_home_and_improve_before_returning"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r53">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r53" closure="universal">
+        <lrml:Paraphrase>色付きのリップクリームも禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:use"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>tinted_lip_balm</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r54">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r54" closure="universal">
+        <lrml:Paraphrase>カラーコンタクト、ピアス、指輪、ブレスレット、ネックレス、チェーンなどのアクセサリー類も禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>colored_contact_lenses</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r55">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r55" closure="universal">
+        <lrml:Paraphrase>カラーコンタクト、ピアス、指輪、ブレスレット、ネックレス、チェーンなどのアクセサリー類も禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_accessory"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>earrings</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r56">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r56" closure="universal">
+        <lrml:Paraphrase>カラーコンタクト、ピアス、指輪、ブレスレット、ネックレス、チェーンなどのアクセサリー類も禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_accessory"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>ring</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r57">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r57" closure="universal">
+        <lrml:Paraphrase>カラーコンタクト、ピアス、指輪、ブレスレット、ネックレス、チェーンなどのアクセサリー類も禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_accessory"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bracelet</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r58">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r58" closure="universal">
+        <lrml:Paraphrase>カラーコンタクト、ピアス、指輪、ブレスレット、ネックレス、チェーンなどのアクセサリー類も禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_accessory"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>necklace</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r59">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E8%BA%AB%E4%BD%93%E3%83%BB%E5%AE%B9%E5%A7%BF%E4%BB%8B%E5%85%A5"/>
+      <ruleml:Rule key=":rule_r59" closure="universal">
+        <lrml:Paraphrase>カラーコンタクト、ピアス、指輪、ブレスレット、ネックレス、チェーンなどのアクセサリー類も禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear_accessory"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>chain</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r60">
+      <lrml:hasType iri="sr:dom/%E8%A3%85%E9%A3%BE%E5%93%81%E3%83%BB%E5%8C%96%E7%B2%A7"/>
+      <lrml:hasType iri="sr:sig/%E6%A4%9C%E6%9F%BB%E3%83%BB%E6%B2%A1%E5%8F%8E"/>
+      <ruleml:Rule key=":rule_r60" closure="universal">
+        <lrml:Paraphrase>持ち込んだ場合、学校で預かります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:brings_prohibited_accessory"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:confiscate"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>prohibited_accessory</ruleml:Ind><ruleml:Ind>unspecified</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r61">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r61" closure="universal">
+        <lrml:Paraphrase>貴重品や高価なものは極力学校に持多込まないでください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:avoid_bringing"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>valuables_or_expensive_items</ruleml:Ind><ruleml:Ind>school</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r62">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r62" closure="universal">
+        <lrml:Paraphrase>財布などの貴重品は、教室に置きっ放しにせず、自分で持ち歩くか、担任に預けるようにしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_valuables"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:carry_or_deposit_with_homeroom_teacher"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>valuables</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r63">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r63" closure="universal">
+        <lrml:Paraphrase>財布などの貴重品は、教室に置きっ放しにせず、自分で持ち歩くか、担任に預けるようにしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_valuables"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:leave_unattended_in_classroom"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>valuables</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r64">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r64" closure="universal">
+        <lrml:Paraphrase>自分の持ち物には必ず記名をしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:owns"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:mark_name_on"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r65">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r65" closure="universal">
+        <lrml:Paraphrase>携帯端末(スマートフォン等)を校地内で使用することは禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:in_location"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school_grounds</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:use"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_device</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r66">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <lrml:hasType iri="sr:sig/%E6%A4%9C%E6%9F%BB%E3%83%BB%E6%B2%A1%E5%8F%8E"/>
+      <ruleml:Rule key=":rule_r66" closure="universal">
+        <lrml:Paraphrase>発見した場合は預かります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:in_location"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school_grounds</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_device</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:confiscate"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_device</ruleml:Ind><ruleml:Ind>unspecified</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r67">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r67" closure="universal">
+        <lrml:Paraphrase>電源を切ってかばんに入れておいてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:in_location"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>school_grounds</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:turn_off_and_put_in_bag"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_device</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r68">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r68" closure="universal">
+        <lrml:Paraphrase>何度も使用を繰り返したり、援業中に使用していた場合.保謹者へ連絡の上、厳しく指導します。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:repeatedly_uses"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_device</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:contact_guardian_and_strictly_guide"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r69">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r69" closure="universal">
+        <lrml:Paraphrase>何度も使用を繰り返したり、援業中に使用していた場合.保謹者へ連絡の上、厳しく指導します。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses_during_lesson"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_device</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:contact_guardian_and_strictly_guide"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r70">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r70" closure="universal">
+        <lrml:Paraphrase>不要物(ゲーム機、化粧品、漫画、ガムなど)を持ち込んだ場合も、学校で預かります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_unnecessary_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:bring"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r71">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <lrml:hasType iri="sr:sig/%E6%A4%9C%E6%9F%BB%E3%83%BB%E6%B2%A1%E5%8F%8E"/>
+      <ruleml:Rule key=":rule_r71" closure="universal">
+        <lrml:Paraphrase>不要物(ゲーム機、化粧品、漫画、ガムなど)を持ち込んだ場合も、学校で預かります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:brings_unnecessary_item"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:confiscate"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var><ruleml:Ind>unspecified</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r72">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r72" closure="universal">
+        <lrml:Paraphrase>私物、教科書類を教室やロッカーに置いて帰る事はできません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_personal_belonging_or_textbook"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:leave_at_school"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r73">
+      <lrml:hasType iri="sr:dom/%E6%8C%81%E3%81%A1%E7%89%A9%E3%83%BB%E3%82%B9%E3%83%9E%E3%83%9B"/>
+      <ruleml:Rule key=":rule_r73" closure="universal">
+        <lrml:Paraphrase>部活迎の道具は顧問の指示に従ってください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_club_equipment"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:follow"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>club_advisor_instructions</ruleml:Ind><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r74">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r74" closure="universal">
+        <lrml:Paraphrase>アルバイトは原則禁止です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r75">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r75" closure="universal">
+        <lrml:Paraphrase>家庭の事情でどうしても必要な場合は、保護者から直接相談してください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:economic_hardship"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:guardian_consults_school_directly"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:OverrideStatement key="ov_r75_1">
+      <lrml:Override over="#r75" under="#r74"/>
+    </lrml:OverrideStatement>
+    <lrml:PrescriptiveStatement key="r76">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r76" closure="universal">
+        <lrml:Paraphrase>家庭での管理を約束の上、アルバイト届を提出してもらいます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>part_time_job_notification</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r77">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r77" closure="universal">
+        <lrml:Paraphrase>家庭での管理を約束の上、アルバイト届を提出してもらいます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:ensure_home_management"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r78">
+      <lrml:hasType iri="sr:dom/%E3%82%A2%E3%83%AB%E3%83%90%E3%82%A4%E3%83%88"/>
+      <ruleml:Rule key=":rule_r78" closure="universal">
+        <lrml:Paraphrase>無断のアルバイトは厳しく指導されます。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:does_part_time_job_without_permission_or_notice"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:do_part_time_job"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r78">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:Obligation>
+        <ruleml:Atom><ruleml:Rel iri="sr:strict_guidance"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+      </lrml:Obligation>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r78">
+      <lrml:Reparation key="r_rep_r78">
+        <lrml:appliesPenalty keyref="#pen_r78"/>
+        <lrml:toPrescriptiveStatement keyref="#r78"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r79">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%A4%96%E7%94%9F%E6%B4%BB"/>
+      <lrml:hasType iri="sr:sig/%E7%A7%81%E7%94%9F%E6%B4%BB%E3%83%BB%E6%A0%A1%E5%A4%96%E7%B5%B1%E5%88%B6"/>
+      <ruleml:Rule key=":rule_r79" closure="universal">
+        <lrml:Paraphrase>夜間外出は遅くとも午後9時までとしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:during"/><ruleml:Var>t</ruleml:Var><ruleml:Ind>night</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:go_out_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>21:00</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r80">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%A4%96%E7%94%9F%E6%B4%BB"/>
+      <lrml:hasType iri="sr:sig/%E7%A7%81%E7%94%9F%E6%B4%BB%E3%83%BB%E6%A0%A1%E5%A4%96%E7%B5%B1%E5%88%B6"/>
+      <ruleml:Rule key=":rule_r80" closure="universal">
+        <lrml:Paraphrase>午後9時以降の外出は保護者同伴が必要です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:time_after"/><ruleml:Var>t</ruleml:Var><ruleml:Ind>21:00</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:goes_out"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:AuxiliaryParty iri="sr:aux"/><ruleml:Ind>guardian</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom><ruleml:Rel iri="sr:accompanied_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>guardian</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r81">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r81" closure="universal">
+        <lrml:Paraphrase>西陵高校のステッカーのない自転車での通学はできません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:commute_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:lacks_school_sticker"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:commute_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r82">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r82" closure="universal">
+        <lrml:Paraphrase>必ず届出をしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:commute_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle_commuting_notification</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r83">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r83" closure="universal">
+        <lrml:Paraphrase>必ず自転車保険に加入してください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:commutes_by_bicycle"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:have_insurance"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle_insurance</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r84">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r84" closure="universal">
+        <lrml:Paraphrase>高校生が自転車を運転する際は、基本的に車道を通行するよう定められています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:rides_bicycle"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:follow_traffic_rules"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r85">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r85" closure="universal">
+        <lrml:Paraphrase>高校生が自転車を運転する際は、基本的に車道を通行するよう定められています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:rides_bicycle"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:ride_on"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>road</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r86">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r86" closure="universal">
+        <lrml:Paraphrase>盗難防止のため、必ず施錠(シリンダー錠が有効)をしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:owns_or_uses_bicycle"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:lock"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>bicycle</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r87">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r87" closure="universal">
+        <lrml:Paraphrase>車内での飲食、携帯電話の使用、席の占領、横入り、大声での会話等は迷惑行為です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses_public_transport"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:eat_or_drink"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>vehicle</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r88">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r88" closure="universal">
+        <lrml:Paraphrase>車内での飲食、携帯電話の使用、席の占領、横入り、大声での会話等は迷惑行為です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses_public_transport"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:use"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>mobile_phone</ruleml:Ind></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r89">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r89" closure="universal">
+        <lrml:Paraphrase>車内での飲食、携帯電話の使用、席の占領、横入り、大声での会話等は迷惑行為です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses_public_transport"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:occupy_seat"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r90">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r90" closure="universal">
+        <lrml:Paraphrase>車内での飲食、携帯電話の使用、席の占領、横入り、大声での会話等は迷惑行為です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses_public_transport"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:cut_in_line"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r91">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r91" closure="universal">
+        <lrml:Paraphrase>車内での飲食、携帯電話の使用、席の占領、横入り、大声での会話等は迷惑行為です。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:uses_public_transport"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:speak_loudly"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r92">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r92" closure="universal">
+        <lrml:Paraphrase>運転手さんに「ありがとうございました」と言いましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:rides_bus"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:thank"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>driver</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r93">
+      <lrml:hasType iri="sr:dom/%E9%80%9A%E5%AD%A6%E3%83%BB%E4%BA%A4%E9%80%9A"/>
+      <ruleml:Rule key=":rule_r93" closure="universal">
+        <lrml:Paraphrase>お年寄りや障がいを持たれている方などには席を譲りましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:encounters_person_needing_seat"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:offer_seat"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>person_needing_seat</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r94">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r94" closure="universal">
+        <lrml:Paraphrase>いじめや嫌がらせなどは、絶対に許されない行為です。そのような行為があった場合には厳重に指導します。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:bully_or_harass"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r94">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:Obligation>
+        <ruleml:Atom><ruleml:Rel iri="sr:serious_guidance"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+      </lrml:Obligation>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r94">
+      <lrml:Reparation key="r_rep_r94">
+        <lrml:appliesPenalty keyref="#pen_r94"/>
+        <lrml:toPrescriptiveStatement keyref="#r94"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r95">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r95" closure="universal">
+        <lrml:Paraphrase>暴力行為は絶対に許しません。理由に関わらず厳しく指導します。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:use_violence"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r95">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:Obligation>
+        <ruleml:Atom><ruleml:Rel iri="sr:strict_guidance"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+      </lrml:Obligation>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r95">
+      <lrml:Reparation key="r_rep_r95">
+        <lrml:appliesPenalty keyref="#pen_r95"/>
+        <lrml:toPrescriptiveStatement keyref="#r95"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r96">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r96" closure="universal">
+        <lrml:Paraphrase>軽い気持ちで相手を叩く・蹴るといったこともやめてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:hit_or_kick"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r97">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r97" closure="universal">
+        <lrml:Paraphrase>反社会的行為や違法行為(飲酒、喫煙、薬物乱用、窃盗、暴行など)を行ったり、重ねて指導に従わない場合には、特別指導(謹慎等)を行ったり、退学を申し渡す場合があります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:engage_in_antisocial_or_illegal_act"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r97">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:SuborderList key="sub_pen_r97">
+        <lrml:Obligation>
+          <ruleml:Atom><ruleml:Rel iri="sr:special_guidance"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>suspension</ruleml:Ind></ruleml:Atom>
+        </lrml:Obligation>
+        <lrml:Obligation>
+          <ruleml:Atom><ruleml:Rel iri="sr:expulsion"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </lrml:Obligation>
+      </lrml:SuborderList>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r97">
+      <lrml:Reparation key="r_rep_r97">
+        <lrml:appliesPenalty keyref="#pen_r97"/>
+        <lrml:toPrescriptiveStatement keyref="#r97"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r98">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r98" closure="universal">
+        <lrml:Paraphrase>反社会的行為や違法行為(飲酒、喫煙、薬物乱用、窃盗、暴行など)を行ったり</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:drink_alcohol"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r99">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r99" closure="universal">
+        <lrml:Paraphrase>反社会的行為や違法行為(飲酒、喫煙、薬物乱用、窃盗、暴行など)を行ったり</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:smoke"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r100">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r100" closure="universal">
+        <lrml:Paraphrase>反社会的行為や違法行為(飲酒、喫煙、薬物乱用、窃盗、暴行など)を行ったり</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:abuse_drugs"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r101">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r101" closure="universal">
+        <lrml:Paraphrase>反社会的行為や違法行為(飲酒、喫煙、薬物乱用、窃盗、暴行など)を行ったり</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:steal"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r102">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r102" closure="universal">
+        <lrml:Paraphrase>反社会的行為や違法行為(飲酒、喫煙、薬物乱用、窃盗、暴行など)を行ったり</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:commit_assault"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r103">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r103" closure="universal">
+        <lrml:Paraphrase>重ねて指導に従わない場合には、特別指導(謹慎等)を行ったり、退学を申し渡す場合があります。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:repeatedly_disobey_guidance"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r103">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:SuborderList key="sub_pen_r103">
+        <lrml:Obligation>
+          <ruleml:Atom><ruleml:Rel iri="sr:special_guidance"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>suspension</ruleml:Ind></ruleml:Atom>
+        </lrml:Obligation>
+        <lrml:Obligation>
+          <ruleml:Atom><ruleml:Rel iri="sr:expulsion"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </lrml:Obligation>
+      </lrml:SuborderList>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r103">
+      <lrml:Reparation key="r_rep_r103">
+        <lrml:appliesPenalty keyref="#pen_r103"/>
+        <lrml:toPrescriptiveStatement keyref="#r103"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+    <lrml:PrescriptiveStatement key="r104">
+      <lrml:hasType iri="sr:dom/%E4%BA%A4%E9%9A%9B%E3%83%BBSNS"/>
+      <lrml:hasType iri="sr:sig/%E4%BA%A4%E9%9A%9B%E3%83%BB%E8%A1%A8%E7%8F%BE%E5%88%B6%E9%99%90"/>
+      <ruleml:Rule key=":rule_r104" closure="universal">
+        <lrml:Paraphrase>不適切な画像、他人の誹謗中傷などを掲載することは許されません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:post_inappropriate_image_or_defamatory_content"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:ConstitutiveStatement key="r105">
+      <lrml:hasType iri="sr:dom/%E4%BA%A4%E9%9A%9B%E3%83%BBSNS"/>
+      <ruleml:Rule key=":rule_r105" closure="universal">
+        <lrml:Paraphrase>なお、北海道教育委員会が委託している専門機関による調査(「サイバーパトロール」)により、1氏名2学校名3顔の分かる写真(友人も含む)4生年月日・住所・電話番号などの個人情報は「トラブル(悪用等)につながる書き込み」として、定期的に学校に報告されることになっています。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:posted_online"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_personal_information"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:reported_to_school_by_cyber_patrol"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>periodically</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r106">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r106" closure="universal">
+        <lrml:Paraphrase>来客や先生方とすれ違うときは挨拶をしましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:passes_by"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>visitor_or_teacher</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:greet"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>visitor_or_teacher</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r107">
+      <lrml:hasType iri="sr:dom/%E3%81%9D%E3%81%AE%E4%BB%96"/>
+      <ruleml:Rule key=":rule_r107" closure="universal">
+        <lrml:Paraphrase>部活動に積極的に参加しましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:participate_actively"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>club_activities</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r108">
+      <lrml:hasType iri="sr:dom/%E3%81%9D%E3%81%AE%E4%BB%96"/>
+      <ruleml:Rule key=":rule_r108" closure="universal">
+        <lrml:Paraphrase>家の手伝いをしましよう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:help_with_housework"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r109">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r109" closure="universal">
+        <lrml:Paraphrase>自動車学校通学は許可していません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_before_home_study_period_start"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:attend_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r110">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r110" closure="universal">
+        <lrml:Paraphrase>自動車学校等への通学は、3年生の家庭学習期間開始以降、家庭の責任において許可するものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_grade"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>3</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_on_or_after_home_study_period_start"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:at_family_responsibility"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:attend_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r111">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r111" closure="universal">
+        <lrml:Paraphrase>所定の様式で予めHR担任、生徒指導部へ届け出る。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:seeks_driving_license"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_form"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>driving_license_acquisition_application</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r112">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r112" closure="universal">
+        <lrml:Paraphrase>免許取得後も在学中は運転しない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_driving_license"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_enrolled"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:drive_motor_vehicle"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r113">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r113" closure="universal">
+        <lrml:Paraphrase>自動車学校の入校申し込みについては2月1日(月)以前でも認めます</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:before"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>02-01</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:seeks_driving_school_enrollment"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:apply_for_driving_school_enrollment"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r114">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r114" closure="universal">
+        <lrml:Paraphrase>2月1日(月)以前でも認めますが自動車学校通学は許可していません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_before"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>02-01</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:attend_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r115">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r115" closure="universal">
+        <lrml:Paraphrase>規定に違反した場合は、在学期間中の自動車学校への入校は認めません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:violates_driving_school_rules"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:enroll_driving_school_during_enrollment"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r116">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r116" closure="universal">
+        <lrml:Paraphrase>所定の様式の書類(自動車運転免許取得願)については担任に請求し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:seeks_driving_license"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:request_from_homeroom_teacher"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>driving_license_acquisition_application</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r117">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r117" closure="universal">
+        <lrml:Paraphrase>必要事項を記入・押印して担任へ提出して下さい。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:seeks_driving_license"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:complete_and_stamp"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>driving_license_acquisition_application</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r118">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r118" closure="universal">
+        <lrml:Paraphrase>必要事項を記入・押印して担任へ提出して下さい。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:seeks_driving_license"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:submit_to"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>homeroom_teacher</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r119">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r119" closure="universal">
+        <lrml:Paraphrase>2月26日(金)卒業式予行、3月1日(月)卒業式の両日については本校行事を優先し、自動車学校への通学は認めません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_school_event_day"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_is"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>02-26</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:attend_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r120">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r120" closure="universal">
+        <lrml:Paraphrase>2月26日(金)卒業式予行、3月1日(月)卒業式の両日については本校行事を優先し、自動車学校への通学は認めません。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_school_event_day"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_is"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>03-01</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:attend_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r121">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r121" closure="universal">
+        <lrml:Paraphrase>進路末決定の場合(受験を控えている場合も含む)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:career_not_yet_decided"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:enroll_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r122">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r122" closure="universal">
+        <lrml:Paraphrase>時数不足または成績不振の場合</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:insufficient_class_hours_or_poor_grades"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:enroll_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r123">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r123" closure="universal">
+        <lrml:Paraphrase>授業料・団体会計 (PTA会費・生徒会費など)が未納の場合</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:unpaid_tuition_or_group_account"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom><ruleml:Rel iri="sr:enroll_driving_school"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r124">
+      <lrml:hasType iri="sr:dom/%E5%85%8D%E8%A8%B1%E3%83%BB%E8%BB%8A%E4%B8%A1"/>
+      <ruleml:Rule key=":rule_r124" closure="universal">
+        <lrml:Paraphrase>就職希望の生徒で家庭学習期間以前に自動車免許取得が必要となる場合は、別途担任に相談してください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wants_license_before_home_study_period"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_job_seeker"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Right>
+            <ruleml:Atom><ruleml:Rel iri="sr:consult"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>homeroom_teacher</ruleml:Ind></ruleml:Atom>
+          </lrml:Right>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r125">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r125" closure="universal">
+        <lrml:Paraphrase>必ず指定店にてお買い求めください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:purchase"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_school_uniform</ruleml:Ind><ruleml:Ind>designated_store</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r126">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r126" closure="universal">
+        <lrml:Paraphrase>本校指定のブレザー・スラックスを渚用し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_blazer</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r127">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r127" closure="universal">
+        <lrml:Paraphrase>本校指定のブレザー・スラックスを渚用し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_slacks</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r128">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r128" closure="universal">
+        <lrml:Paraphrase>カッターシャツにはネクタイを結ぶものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>white_collared_shirt</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r129">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r129" closure="universal">
+        <lrml:Paraphrase>カッターシャツにはネクタイを結ぶものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_tie</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:ConstitutiveStatement key="r130">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r130" closure="universal">
+        <lrml:Paraphrase>モスグリーンのシングル2つポタン(校章入り)のセンターベンツ。ポケットは胸(箱ポケット)と両腰(フラップポケット)とし、左胸にエンブレムがつく(刺綿タイプ)。右前合わせジャケット。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:blazer_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>moss_green_single_two_button_emblem_center_vent_right_front</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r131">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r131" closure="universal">
+        <lrml:Paraphrase>グレー系ガンクラプチェック柄。ワンタックストレート型とする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:slacks_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>gray_check_one_tuck_straight</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r132">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r132" closure="universal">
+        <lrml:Paraphrase>色はホワイト、伸縮性のあるニットのシャツ素材(ノーアイロン)。角衿シャツ。左袖に刺繍入りとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:shirt_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>white_stretch_knit_no_iron_point_collar_left_sleeve_embroidery</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r133">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r133" closure="universal">
+        <lrml:Paraphrase>モスグリーン地・キャメルラインのレギュラータイとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:tie_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>moss_green_with_camel_line_regular_tie</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r134">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r134" closure="universal">
+        <lrml:Paraphrase>本校指定のブレザー・ベスト・スカートに黒色ストッキングを看用し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_blazer</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r135">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r135" closure="universal">
+        <lrml:Paraphrase>本校指定のブレザー・ベスト・スカートに黒色ストッキングを看用し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_vest</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r136">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r136" closure="universal">
+        <lrml:Paraphrase>本校指定のブレザー・ベスト・スカートに黒色ストッキングを看用し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_skirt</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r137">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r137" closure="universal">
+        <lrml:Paraphrase>本校指定のブレザー・ベスト・スカートに黒色ストッキングを看用し</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>black_stockings</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r138">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r138" closure="universal">
+        <lrml:Paraphrase>ブラウスにはスコットタイを結ぶものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>blouse</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r139">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r139" closure="universal">
+        <lrml:Paraphrase>ブラウスにはスコットタイを結ぶものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>scottie_tie</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r140">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r140" closure="universal">
+        <lrml:Paraphrase>スラックス着用の場合は、ベストを着用しなくともよいものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wears"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_slacks</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_vest</ruleml:Ind></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:OverrideStatement key="ov_r140_1">
+      <lrml:Override over="#r140" under="#r135"/>
+    </lrml:OverrideStatement>
+    <lrml:ConstitutiveStatement key="r141">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r141" closure="universal">
+        <lrml:Paraphrase>男子と同仕様の左前合わせジャケットとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:blazer_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>same_as_male_left_front_jacket</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r142">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r142" closure="universal">
+        <lrml:Paraphrase>タータンチェックのシングル3つボタン(校章入り)で両腰箱ポケット付のものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:vest_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>tartan_single_three_button_emblem_two_hip_pockets</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r143">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r143" closure="universal">
+        <lrml:Paraphrase>クータンチェックの24車ひだスカートで、丈は膝下部(昨年度から)とする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:skirt_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>check_24_box_pleats_knee_below_length</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r144">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r144" closure="universal">
+        <lrml:Paraphrase>グレー系ガンクラプチェックの帯付ノークックストレート型とする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:slacks_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>gray_check_belted_no_crease_straight</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r145">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r145" closure="universal">
+        <lrml:Paraphrase>色はホワイト、伸縮性のあるニットのシャツ素材(ノーアイロン)。丸衿シャツ。左袖に刺繍入りとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:shirt_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>white_stretch_knit_no_iron_round_collar_left_sleeve_embroidery</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r146">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r146" closure="universal">
+        <lrml:Paraphrase>モスグリーンのワンタッチスコットクイ</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:scottie_tie_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>moss_green_one_touch</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r147">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r147" closure="universal">
+        <lrml:Paraphrase>モスグリーン地・キャメルラインのレギュラータイとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:tie_specification"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>moss_green_with_camel_line_regular_tie</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r148">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r148" closure="universal">
+        <lrml:Paraphrase>ストッキングは、黒色のものを着用する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>black_stockings</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r149">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r149" closure="universal">
+        <lrml:Paraphrase>次のものを任意購入とする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom><ruleml:Rel iri="sr:purchase"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r150">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r150" closure="universal">
+        <lrml:Paraphrase>但し、・本校指定のものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:use_designated_version"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r151">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r151" closure="universal">
+        <lrml:Paraphrase>着用は服装規定に基づくものとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:wears_uniform_item"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:comply_with"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>uniform_dress_rules</ruleml:Ind></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:ConstitutiveStatement key="r152">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r152" closure="universal">
+        <lrml:Paraphrase>夏生地男子スラックス</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>summer_male_slacks</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r153">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r153" closure="universal">
+        <lrml:Paraphrase>夏生地女子ベスト</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>summer_female_vest</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r154">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r154" closure="universal">
+        <lrml:Paraphrase>夏生地女子スカート</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>summer_female_skirt</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r155">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r155" closure="universal">
+        <lrml:Paraphrase>半袖カッターシャツ(男/女)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>short_sleeve_collared_shirt_male_or_female</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r156">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r156" closure="universal">
+        <lrml:Paraphrase>ニットベスト(男女兼用)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>knit_vest_unisex</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r157">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r157" closure="universal">
+        <lrml:Paraphrase>半袖ポロシャツ(男/女)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>short_sleeve_polo_shirt_male_or_female</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r158">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r158" closure="universal">
+        <lrml:Paraphrase>カーディガン(男女兼用)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_uniform_optional_purchase_item"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:optional_uniform_item"/><ruleml:Var>x</ruleml:Var><ruleml:Ind>cardigan_unisex</ruleml:Ind></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:ConstitutiveStatement key="r159">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r159" closure="universal">
+        <lrml:Paraphrase>夏季 (6月1日から9月30日)</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:date_between"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>06-01</ruleml:Ind><ruleml:Ind>09-30</ruleml:Ind></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r160">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r160" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、指定のカッターシャツ(半袖も可)になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:omit"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>blazer</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r161">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r161" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、指定のカッターシャツ(半袖も可)になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>designated_cutter_shirt</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r162">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r162" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、指定のカッターシャツ(半袖も可)になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>short_sleeved_cutter_shirt</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r163">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r163" closure="universal">
+        <lrml:Paraphrase>(2) 特に定められた期間 (6月1日から9月30日)には、ポロシャツ・ニットベストの着用を認める。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_between"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>06-01</ruleml:Ind><ruleml:Ind>09-30</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>polo_shirt</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r164">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r164" closure="universal">
+        <lrml:Paraphrase>(2) 特に定められた期間 (6月1日から9月30日)には、ポロシャツ・ニットベストの着用を認める。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_between"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>06-01</ruleml:Ind><ruleml:Ind>09-30</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>knit_vest</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r165">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r165" closure="universal">
+        <lrml:Paraphrase>(3)市販品のカーディガンでの登下校は認めない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>male</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:during"/><ruleml:Var>t</ruleml:Var><ruleml:Ind>commute</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:commute_by_wearing"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>commercial_cardigan</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r166">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r166" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、ベスト・スカート・カッターシャツ・スコットタイの組み合わ辻になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:omit"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>blazer</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r167">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r167" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、ベスト・スカート・カッターシャツ・スコットタイの組み合わ辻になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>vest</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r168">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r168" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、ベスト・スカート・カッターシャツ・スコットタイの組み合わ辻になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>skirt</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r169">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r169" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、ベスト・スカート・カッターシャツ・スコットタイの組み合わ辻になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>cutter_shirt</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r170">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r170" closure="universal">
+        <lrml:Paraphrase>(1)夏季 (6月1日から9月30日)には、ブレザーを脱ぎ、ベスト・スカート・カッターシャツ・スコットタイの組み合わ辻になることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>scot_tie</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r171">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r171" closure="universal">
+        <lrml:Paraphrase>(2)特に定められた期間 (6月1日から9月30日)には、ポロシャツ・ベストまたはニットべストを組み合わせて着用することを認める。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_between"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>06-01</ruleml:Ind><ruleml:Ind>09-30</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>polo_shirt</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r172">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r172" closure="universal">
+        <lrml:Paraphrase>(2)特に定められた期間 (6月1日から9月30日)には、ポロシャツ・ベストまたはニットべストを組み合わせて着用することを認める。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_between"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>06-01</ruleml:Ind><ruleml:Ind>09-30</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>vest</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r173">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r173" closure="universal">
+        <lrml:Paraphrase>(2)特に定められた期間 (6月1日から9月30日)には、ポロシャツ・ベストまたはニットべストを組み合わせて着用することを認める。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:date_between"/><ruleml:Var>d</ruleml:Var><ruleml:Ind>06-01</ruleml:Ind><ruleml:Ind>09-30</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>knit_vest</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r174">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r174" closure="universal">
+        <lrml:Paraphrase>(3)夏季靴下は、単色で清楚なソックスとする。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_summer_period"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:wear"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>single_color_neat_socks</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r175">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <lrml:hasType iri="sr:sig/%E7%94%B7%E5%A5%B3%E5%88%A5%E8%A6%8F%E5%AE%9A"/>
+      <ruleml:Rule key=":rule_r175" closure="universal">
+        <lrml:Paraphrase>(4)市販品のカーディガンでの登下校は認めない。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_gender"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>female</ruleml:Ind></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:during"/><ruleml:Var>t</ruleml:Var><ruleml:Ind>commute</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:commute_by_wearing"/><ruleml:Var>s</ruleml:Var><ruleml:Ind>commercial_cardigan</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>4 夏季服装</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r176">
+      <lrml:hasType iri="sr:dom/%E3%81%9D%E3%81%AE%E4%BB%96"/>
+      <ruleml:Rule key=":rule_r176" closure="universal">
+        <lrml:Paraphrase>進路目標を早く定めましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom><ruleml:Rel iri="sr:set_early_career_goal"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r177">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r177" closure="universal">
+        <lrml:Paraphrase>次のルールを守って生活し、集団の一員としての責任を果たしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:comply_with_school_rules"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r178">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r178" closure="universal">
+        <lrml:Paraphrase>次のルールを守って生活し、集団の一員としての責任を果たしてください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:fulfill_group_responsibility"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r179">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r179" closure="universal">
+        <lrml:Paraphrase>1)安易に欠席・遅刻をしない</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Prohibition>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:be_absent_or_late_without_reason"/><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>安易に</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Prohibition>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r180">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r180" closure="universal">
+        <lrml:Paraphrase>5分前行動を徹底してください。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:during"/><ruleml:Var>t</ruleml:Var><ruleml:Ind>school_activity</ruleml:Ind></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:act_five_minutes_early"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r181">
+      <lrml:hasType iri="sr:dom/%E6%A0%A1%E5%86%85%E7%94%9F%E6%B4%BB"/>
+      <ruleml:Rule key=":rule_r181" closure="universal">
+        <lrml:Paraphrase>安易な欠席;遅刻をなくしましょう。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation iri="sr:guideline">
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:avoid_unnecessary_absence_or_lateness"/><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>安易な</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r182">
+      <lrml:hasType iri="sr:dom/%E9%A0%AD%E9%AB%AA"/>
+      <ruleml:Rule key=":rule_r182" closure="universal">
+        <lrml:Paraphrase>2)頭髪を整える</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:groom_hair"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r183">
+      <lrml:hasType iri="sr:dom/%E6%9C%8D%E8%A3%85"/>
+      <ruleml:Rule key=":rule_r183" closure="universal">
+        <lrml:Paraphrase>3)服装、身なりを整える</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom><ruleml:Rel iri="sr:maintain_neat_clothing_and_appearance"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+  </lrml:Statements>
+</lrml:LegalRuleML>

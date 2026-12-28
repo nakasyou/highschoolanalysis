@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lrml:LegalRuleML key="doc" xml:base="https://highschoolanalysis.local/lrml-v2/D113299903217" xmlns="https://highschoolanalysis.local/lrml-v2/D113299903217#" xmlns:lrml="http://docs.oasis-open.org/legalruleml/ns/v1.0/" xmlns:ruleml="http://ruleml.org/spec" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <lrml:Comment>lrml-sr/2.0|D113299903217|tokyo|農芸高等学校</lrml:Comment>
+  <lrml:Prefix pre="sr" refID="https://highschoolanalysis.local/lrml-sr/2.0#"/>
+  <lrml:LegalSources>
+    <lrml:LegalSource key="src" sameAs="https://www.kousoku.org/tokyo/d113299903217/"/>
+  </lrml:LegalSources>
+  <lrml:Authorities>
+    <lrml:Authority key="auth" sameAs="urn:highschoolanalysis:school:D113299903217"/>
+  </lrml:Authorities>
+  <lrml:Jurisdictions>
+    <lrml:Jurisdiction key="jur" sameAs="urn:highschoolanalysis:pref:tokyo"/>
+  </lrml:Jurisdictions>
+  <lrml:Associations key="ascs">
+    <lrml:Association>
+      <lrml:appliesSource keyref="#src"/>
+      <lrml:appliesAuthority keyref="#auth"/>
+      <lrml:appliesJurisdiction keyref="#jur"/>
+      <lrml:toTarget keyref="#stmts"/>
+    </lrml:Association>
+  </lrml:Associations>
+  <lrml:Context key="ctx">
+    <lrml:appliesAssociations keyref="#ascs"/>
+    <lrml:inScope keyref="#stmts"/>
+  </lrml:Context>
+  <lrml:Statements key="stmts">
+    <lrml:PrescriptiveStatement key="r1">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r1" closure="universal">
+        <lrml:Paraphrase>生徒は自分の履修する選択科目を年度初めに登録しなければならない</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_selective_subject"/><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_start_of_academic_year"/><ruleml:Var>d</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:register_subject"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>履修方法・科目修了及び卒業の認定</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r2">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r2" closure="universal">
+        <lrml:Paraphrase>各教科科目の履修・修得は本校の基準による</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:takes_subject"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:follow_school_standard"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>履修方法・科目修了及び卒業の認定</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:ConstitutiveStatement key="r3">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r3" closure="universal">
+        <lrml:Paraphrase>所定の単位を履修・修得した者には卒業証書を授与する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_completed_required_credits"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <ruleml:Atom>
+            <ruleml:Rel iri="sr:is_eligible_for_graduation_certificate"/><ruleml:Var>s</ruleml:Var>
+            <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>履修方法・科目修了及び卒業の認定</ruleml:Ind></ruleml:slot>
+          </ruleml:Atom>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:ConstitutiveStatement>
+    <lrml:PrescriptiveStatement key="r4">
+      <lrml:hasType iri="sr:dom/%E5%AD%A6%E7%BF%92%E3%83%BB%E8%80%83%E6%9F%BB"/>
+      <ruleml:Rule key=":rule_r4" closure="universal">
+        <lrml:Paraphrase>所定の単位を履修・修得した者には卒業証書を授与する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:Atom><ruleml:Rel iri="sr:is_eligible_for_graduation_certificate"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:award_graduation_certificate"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>履修方法・科目修了及び卒業の認定</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r5">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r5" closure="universal">
+        <lrml:Paraphrase>精勤な者,素行学業共に優秀であって他の生徒の模範となる者及び特殊の善行のある者に対してこれをほう賞する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_diligent"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:conduct_is_excellent"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:academic_performance_is_excellent"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_role_model_for_other_students"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:commend"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>精勤な者</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>素行学業共に優秀</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r6">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r6" closure="universal">
+        <lrml:Paraphrase>精勤な者,素行学業共に優秀であって他の生徒の模範となる者及び特殊の善行のある者に対してこれをほう賞する。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:has_special_good_deed"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Obligation>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:commend"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Obligation>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r7">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r7" closure="universal">
+        <lrml:Paraphrase>学校長は教育上必要と認めたときは生徒に次の懲戒を加えることがある。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:educationally_necessary"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:apply_sanction"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>expulsion</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>教育上必要と認めたとき</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>加えることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r8">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r8" closure="universal">
+        <lrml:Paraphrase>2 停学</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:educationally_necessary"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:apply_sanction"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>suspension</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>教育上必要と認めたとき</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>加えることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r9">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r9" closure="universal">
+        <lrml:Paraphrase>3 訓告</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:educationally_necessary"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:apply_sanction"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>reprimand</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>教育上必要と認めたとき</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>加えることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r10">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r10" closure="universal">
+        <lrml:Paraphrase>4 訓誡</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:educationally_necessary"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:apply_sanction"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>admonition</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>教育上必要と認めたとき</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>加えることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r11">
+      <lrml:Comment>その他の懲戒の具体的内容が原文に列挙されていない。</lrml:Comment>
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r11" closure="universal">
+        <lrml:Paraphrase>5 その他</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:educationally_necessary"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:apply_sanction"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Ind>other_disciplinary_action</ruleml:Ind>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>その他</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>教育上必要と認めたとき</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>加えることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r12">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r12" closure="universal">
+        <lrml:Paraphrase>1 性行不良で改善の見込がないと認められる者</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:conduct_is_bad"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:no_prospect_of_improvement"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:order_expulsion"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>性行不良</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>改善の見込がないと認められる者</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>命ずることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r13">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r13" closure="universal">
+        <lrml:Paraphrase>2 学力劣等で卒業の見込がないと認められる者</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:academic_ability_is_poor"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:no_prospect_of_graduation"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:order_expulsion"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>学力劣等</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>卒業の見込がないと認められる者</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>命ずることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r14">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r14" closure="universal">
+        <lrml:Paraphrase>3 正当な理由がなく出席日数不足の者</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:lacks_justifiable_reason"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:attendance_days_insufficient"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:order_expulsion"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>正当な理由がなく</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>出席日数不足</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>命ずることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r15">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <lrml:hasType iri="sr:sig/%E9%81%8E%E5%89%B0%E3%83%BB%E4%B8%8D%E6%98%8E%E7%A2%BA%E3%81%AA%E5%88%B6%E8%A3%81"/>
+      <ruleml:Rule key=":rule_r15" closure="universal">
+        <lrml:Paraphrase>4 学校の秩序を乱しその他生徒としての本分に反した者</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Or>
+              <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+              <ruleml:Atom><ruleml:Rel iri="sr:disrupts_school_order"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            </ruleml:Or>
+            <ruleml:Or>
+              <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+              <ruleml:Atom><ruleml:Rel iri="sr:acts_against_student_duty"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            </ruleml:Or>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school_principal</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:order_expulsion"/><ruleml:Ind>school_principal</ruleml:Ind><ruleml:Var>s</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>学校の秩序を乱し</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>生徒としての本分に反した者</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>命ずることがある</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PrescriptiveStatement key="r16">
+      <lrml:hasType iri="sr:dom/%E6%8C%87%E5%B0%8E%E3%83%BB%E6%87%B2%E6%88%92"/>
+      <ruleml:Rule key=":rule_r16" closure="universal">
+        <lrml:Paraphrase>本校所属の物品その他財産を破損亡失させたとき、その者に対し現品又は現金をもってこれを弁償させることができる。</lrml:Paraphrase>
+        <ruleml:if>
+          <ruleml:And>
+            <ruleml:Atom><ruleml:Rel iri="sr:is_student"/><ruleml:Var>s</ruleml:Var></ruleml:Atom>
+            <ruleml:Atom><ruleml:Rel iri="sr:damages_or_loses_school_property"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+          </ruleml:And>
+        </ruleml:if>
+        <ruleml:then>
+          <lrml:Permission>
+            <ruleml:slot><lrml:Bearer iri="sr:bearer"/><ruleml:Ind>school</ruleml:Ind></ruleml:slot>
+            <ruleml:Atom>
+              <ruleml:Rel iri="sr:require_compensation"/><ruleml:Ind>school</ruleml:Ind><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>破損亡失させたとき</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:vag"/><ruleml:Ind>弁償させることができる</ruleml:Ind></ruleml:slot>
+              <ruleml:slot><ruleml:Ind iri="sr:sec"/><ruleml:Ind>賞罰</ruleml:Ind></ruleml:slot>
+            </ruleml:Atom>
+          </lrml:Permission>
+        </ruleml:then>
+      </ruleml:Rule>
+    </lrml:PrescriptiveStatement>
+    <lrml:PenaltyStatement key="pen_r16">
+      <lrml:hasType iri="sr:inlinePenalty"/>
+      <lrml:Obligation>
+        <ruleml:Atom><ruleml:Rel iri="sr:pay_compensation"/><ruleml:Var>s</ruleml:Var><ruleml:Var>x</ruleml:Var></ruleml:Atom>
+      </lrml:Obligation>
+    </lrml:PenaltyStatement>
+    <lrml:ReparationStatement key="rep_r16">
+      <lrml:Reparation key="r_rep_r16">
+        <lrml:appliesPenalty keyref="#pen_r16"/>
+        <lrml:toPrescriptiveStatement keyref="#r16"/>
+      </lrml:Reparation>
+    </lrml:ReparationStatement>
+  </lrml:Statements>
+</lrml:LegalRuleML>
